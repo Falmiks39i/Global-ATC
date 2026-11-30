@@ -253,6 +253,9 @@ let state = { planes: [], score: 0, crashes: 0 };
 let paused = false, selected = null, gameOver = false, gameStarted = false;
 let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, stormTimer = 0, nfzTimer = 0, lastDoubleTime = 0;
 
+// Скорость в единицах карты в секунду (не зависит от длины маршрута)
+const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
+
 const bgImage = new Image();
 bgImage.src = 'map.jpg'; 
 let bgLoaded = false;
@@ -274,7 +277,7 @@ function makeFlight(origin, dest) {
   return { 
     id: flightId, airline: airline.name, origin, dest, 
     x: origin.x, y: origin.y, startX: origin.x, startY: origin.y, t: 0,
-    speed: 0.05, baseSpeed: 0.05, mode: 'normal', status: 'flying', fuel: 100, angle: 0 
+    speed: SPEED_NORMAL, mode: 'normal', status: 'flying', fuel: 100, angle: 0 
   };
 }
 
@@ -384,7 +387,8 @@ function draw() {
 
 function updateGame(dtReal) {
   if (gameOver || paused || !gameStarted) return;
-  const dtGame = dtReal * 2, dtSim = dtReal * 0.4;
+  const dtGame = dtReal * 2;   // таймер и топливо идут ускоренно
+  const dtSim = dtReal;        // движение — в реальном времени
 
   time += dtGame;
   
@@ -429,9 +433,10 @@ function updateGame(dtReal) {
     const endX = p.dest.x, endY = p.dest.y;
     const startX = p.startX, startY = p.startY;
     const dist = Math.hypot(endX - startX, endY - startY);
-    
+
     if (dist > 0.1) {
-      p.t += (p.baseSpeed * dtSim) / dist;
+      // p.t — прогресс по маршруту (0..1). Скорость в единицах карты / сек.
+      p.t += (p.speed * dtSim) / dist;
       if (p.t > 1) p.t = 1;
       
       const midX = (startX + endX) / 2, midY = (startY + endY) / 2;
@@ -513,7 +518,8 @@ canvas.addEventListener('click', (e) => {
 document.querySelectorAll('.speed-btns button').forEach(btn => {
   btn.onclick = () => {
     if (!selected) return;
-    selected.mode = btn.dataset.speed; selected.baseSpeed = selected.mode === 'fast' ? 0.1 : (selected.mode === 'slow' ? 0.02 : 0.05);
+    selected.mode = btn.dataset.speed;
+    selected.speed = selected.mode === 'fast' ? SPEED_FAST : (selected.mode === 'slow' ? SPEED_SLOW : SPEED_NORMAL);
     updateSelectedInfo();
     playSound('click');
   };
