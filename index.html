@@ -12,9 +12,11 @@
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
   /* СТАРТОВЫЙ ЭКРАН */
-  #startScreen { position: absolute; inset: 0; background: rgba(2,6,4,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; text-align: center; backdrop-filter: blur(5px); }
+  #startScreen { position: absolute; inset: 0; background: rgba(2,6,4,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; text-align: center; backdrop-filter: blur(5px); padding: 20px; }
   #startScreen h1 { font-size: 4rem; color: #00e676; margin-bottom: 10px; text-shadow: 0 0 30px rgba(0,230,118,0.4); font-weight: 800; letter-spacing: 2px;}
-  #startScreen p { font-size: 1.2rem; color: #8fb8a0; margin-bottom: 40px; max-width: 600px; line-height: 1.6;}
+  #startScreen p { font-size: 1.2rem; color: #8fb8a0; margin-bottom: 24px; max-width: 600px; line-height: 1.6;}
+  .start-hints { display:flex; flex-direction:column; gap:8px; margin-bottom:32px; color:#8fb8a0; font-size:14px; text-align:left; max-width:540px; line-height:1.7; }
+  .start-hints b { color: #00e676; }
   #startScreen button { font-size: 1.5rem; padding: 16px 60px; border-radius: 8px; background: linear-gradient(135deg, #00e676, #00b248); color: #061020; border: none; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 0 20px rgba(0,230,118,0.3); }
   #startScreen button:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0,230,118,0.6); }
   
@@ -74,6 +76,13 @@
 <div id="startScreen">
   <h1>GLOBAL ATC</h1>
   <p>Вы — главный диспетчер. На вашем радаре десятки бортов, но погода портится с каждой минутой. Успевайте менять курсы, обходить смерчи и сажать самолеты, пока кризис не поглотил все.</p>
+  <div class="start-hints">
+    <div>🖱 <b>Клик по самолёту</b> — выбрать борт и задать новый аэропорт назначения.</div>
+    <div>⚡ <b>Скорость</b> — медл./норм./быстр. Быстрее = больше расход топлива.</div>
+    <div>🌪 <b>Красные зоны</b> — смерчи и ураганы. Борт, попавший в них, погибает.</div>
+    <div>⛽ <b>Топливо</b> — следите за шкалой, иначе борт упадёт.</div>
+    <div>🎯 Цель: продержаться как можно дольше, потеряв не более 5 бортов.</div>
+  </div>
   <button id="playBtn">НАЧАТЬ СМЕНУ</button>
 </div>
 
@@ -196,9 +205,7 @@ const canvas = document.getElementById('radar'), ctx = canvas.getContext('2d');
 const airportMenuEl = document.getElementById('airportMenu');
 const logContentEl = document.getElementById('logContent');
 let W, H, BASE_W = 1920, BASE_H = 1080;
-
-// Сдвиг применяется ОДИН РАЗ при инициализации аэропортов
-const MAP_SHIFT_X = -7, MAP_SHIFT_Y = 93;
+let mapShiftX = -7, mapShiftY = 93; 
 
 function resizeCanvas() {
   const container = document.getElementById('mapContainer');
@@ -230,8 +237,7 @@ const AIRPORTS = [
 AIRPORTS.forEach(ap => {
   const baseX = (ap.lng + 180) / 360 * BASE_W;
   const baseY = (85 - ap.lat) / 150 * BASE_H;
-  ap.x = baseX + ap.offX + MAP_SHIFT_X;
-  ap.y = baseY + ap.offY + MAP_SHIFT_Y;
+  ap.x = baseX + ap.offX; ap.y = baseY + ap.offY;
 });
 
 const DISASTERS = ['СМЕРЧ!', 'ТОРНАДО!', 'УРАГАН!'];
@@ -243,9 +249,8 @@ const AIRLINES = [
   { name: 'Qatar Airways', code: 'QR' }, { name: 'Singapore', code: 'SQ' }
 ];
 
-const SPEEDS = { slow: 30, normal: 70, fast: 140 };
-
-let state, paused = false, selected = null, gameOver = false, gameStarted = false;
+let state = { planes: [], score: 0, crashes: 0 };
+let paused = false, selected = null, gameOver = false, gameStarted = false;
 let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, stormTimer = 0, nfzTimer = 0, lastDoubleTime = 0;
 
 const bgImage = new Image();
@@ -269,7 +274,7 @@ function makeFlight(origin, dest) {
   return { 
     id: flightId, airline: airline.name, origin, dest, 
     x: origin.x, y: origin.y, startX: origin.x, startY: origin.y, t: 0,
-    speed: SPEEDS.normal, mode: 'normal', status: 'flying', fuel: 100, angle: 0 
+    speed: 0.05, baseSpeed: 0.05, mode: 'normal', status: 'flying', fuel: 100, angle: 0 
   };
 }
 
@@ -293,7 +298,9 @@ function resetGame() {
 }
 
 function updateHUD() {
-  document.getElementById('hudTimer').textContent = `0${Math.floor(time/60)}:${Math.floor(time%60).toString().padStart(2,'0')}`;
+  const mins = Math.floor(time / 60);
+  const secs = Math.floor(time % 60).toString().padStart(2, '0');
+  document.getElementById('hudTimer').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
   document.getElementById('hudScore').textContent = Math.floor(state.score / 100);
   document.getElementById('hudCrashes').textContent = `${state.crashes}/5`;
 }
@@ -313,8 +320,8 @@ function draw() {
   ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   
   for (const ap of AIRPORTS) {
-    const px = ap.x * scaleX;
-    const py = ap.y * scaleY;
+    const px = ap.x * scaleX + mapShiftX;
+    const py = ap.y * scaleY + mapShiftY;
     
     ctx.fillStyle = 'rgba(0,230,118,0.2)'; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#00e676'; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI*2); ctx.fill();
@@ -323,14 +330,14 @@ function draw() {
   }
 
   for (const nfz of noFlyZones) {
-    const px = nfz.x * scaleX, py = nfz.y * scaleY, r = nfz.radius * scaleX;
+    const px = nfz.x * scaleX + mapShiftX, py = nfz.y * scaleY + mapShiftY, r = nfz.radius * scaleX;
     ctx.fillStyle = 'rgba(255,235,59,0.15)'; ctx.strokeStyle = 'rgba(255,235,59,0.8)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,235,59,0.9)'; ctx.font = 'bold 14px system-ui';
     ctx.fillText(nfz.name, px, py);
   }
   for (const storm of storms) {
-    const px = storm.x * scaleX, py = storm.y * scaleY, r = storm.radius * scaleX;
+    const px = storm.x * scaleX + mapShiftX, py = storm.y * scaleY + mapShiftY, r = storm.radius * scaleX;
     ctx.fillStyle = 'rgba(255,82,82,0.15)'; ctx.strokeStyle = 'rgba(255,82,82,0.7)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,82,82,0.9)'; ctx.font = 'bold 13px system-ui';
@@ -342,8 +349,8 @@ function draw() {
   for (const p of activePlanes) {
     if (p === selected) {
       ctx.strokeStyle = 'rgba(0,230,118,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-      const startX = p.startX * scaleX, startY = p.startY * scaleY;
-      const endX = p.dest.x * scaleX, endY = p.dest.y * scaleY;
+      const startX = p.startX * scaleX + mapShiftX, startY = p.startY * scaleY + mapShiftY;
+      const endX = p.dest.x * scaleX + mapShiftX, endY = p.dest.y * scaleY + mapShiftY;
       const midX = (startX + endX) / 2, midY = (startY + endY) / 2;
       const arcOffset = Math.hypot(endX - startX, endY - startY) * 0.2;
       const angle = Math.atan2(endY - startY, endX - startX);
@@ -358,7 +365,7 @@ function draw() {
     let color = isSelected ? '#00e676' : '#ff8a65';
     if (p.fuel < 30) color = '#ff5252';
 
-    ctx.save(); ctx.translate(p.x * scaleX, p.y * scaleY); ctx.rotate(p.angle * Math.PI / 180);
+    ctx.save(); ctx.translate(p.x * scaleX + mapShiftX, p.y * scaleY + mapShiftY); ctx.rotate(p.angle * Math.PI / 180);
     ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 15;
     
     ctx.beginPath();
@@ -371,14 +378,13 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -1.5); ctx.lineTo(5, 1.5); ctx.closePath(); ctx.fill();
     ctx.restore();
 
-    if (isSelected) { ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.fillText(p.id, p.x * scaleX, p.y * scaleY - 22); }
+    if (isSelected) { ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.fillText(p.id, p.x * scaleX + mapShiftX, p.y * scaleY + mapShiftY - 22); }
   }
 }
 
 function updateGame(dtReal) {
   if (gameOver || paused || !gameStarted) return;
-  const dtGame = dtReal * 2;   // ускорение таймера/спавна
-  const dtSim = dtReal;        // движение в реальном времени
+  const dtGame = dtReal * 2, dtSim = dtReal * 0.4;
 
   time += dtGame;
   
@@ -409,14 +415,11 @@ function updateGame(dtReal) {
   storms = storms.filter(s => { s.life -= dtGame; return s.life > 0; });
   noFlyZones = noFlyZones.filter(n => { n.life -= dtGame; return n.life > 0; });
 
-  // Спавн ДО сбора activePlanes, чтобы новые борта обновлялись в этом же кадре
-  const flyingCount = state.planes.filter(p => p.status === 'flying').length;
-  if (flyingCount < maxPlanes) {
+  const activePlanes = state.planes.filter(p => p.status === 'flying');
+  if (activePlanes.length < maxPlanes) {
     spawnTimer += dtGame;
     if (spawnTimer > 2) { spawnTimer = 0; state.planes.push(spawnRandomFlight()); }
   }
-
-  const activePlanes = state.planes.filter(p => p.status === 'flying');
 
   for (let i = activePlanes.length - 1; i >= 0; i--) {
     const p = activePlanes[i];
@@ -428,8 +431,7 @@ function updateGame(dtReal) {
     const dist = Math.hypot(endX - startX, endY - startY);
     
     if (dist > 0.1) {
-      // скорость в BASE-единицах/сек → приращение параметра t
-      p.t += (p.speed * dtSim) / dist;
+      p.t += (p.baseSpeed * dtSim) / dist;
       if (p.t > 1) p.t = 1;
       
       const midX = (startX + endX) / 2, midY = (startY + endY) / 2;
@@ -497,12 +499,12 @@ function showAirportMenu(plane, mx, my) {
 }
 
 canvas.addEventListener('click', (e) => {
-  if (gameOver) return;
+  if (gameOver || !gameStarted) return;
   const rect = canvas.getBoundingClientRect(), mx = (e.clientX - rect.left) * (canvas.width / rect.width), my = (e.clientY - rect.top) * (canvas.height / rect.height);
   const scaleX = W / BASE_W, scaleY = H / BASE_H;
   let clicked = null;
   state.planes.filter(p => p.status === 'flying').forEach(p => { 
-    if (Math.hypot(mx - p.x * scaleX, my - p.y * scaleY) < 30) clicked = p; 
+    if (Math.hypot(mx - (p.x * scaleX + mapShiftX), my - (p.y * scaleY + mapShiftY)) < 30) clicked = p; 
   });
   if (clicked) { selected = clicked; updateSelectedInfo(); showAirportMenu(clicked, mx, my); playSound('click'); }
   else { selected = null; airportMenuEl.style.display = 'none'; updateSelectedInfo(); }
@@ -511,14 +513,13 @@ canvas.addEventListener('click', (e) => {
 document.querySelectorAll('.speed-btns button').forEach(btn => {
   btn.onclick = () => {
     if (!selected) return;
-    selected.mode = btn.dataset.speed;
-    selected.speed = SPEEDS[selected.mode];
+    selected.mode = btn.dataset.speed; selected.baseSpeed = selected.mode === 'fast' ? 0.1 : (selected.mode === 'slow' ? 0.02 : 0.05);
     updateSelectedInfo();
     playSound('click');
   };
 });
 
-document.getElementById('pauseBtn').onclick = () => { if (!gameOver) { paused = !paused; document.getElementById('pauseBtn').textContent = paused ? '▶ Продолжить' : '⏸ Пауза'; if (paused) airportMenuEl.style.display = 'none'; playSound('click'); } };
+document.getElementById('pauseBtn').onclick = () => { if (!gameOver && gameStarted) { paused = !paused; document.getElementById('pauseBtn').textContent = paused ? '▶ Продолжить' : '⏸ Пауза'; if (paused) airportMenuEl.style.display = 'none'; playSound('click'); } };
 document.getElementById('resetBtn').onclick = () => { resetGame(); playSound('click'); };
 document.getElementById('playBtn').onclick = () => { initAudio(); playSound('land'); resetGame(); };
 
@@ -527,7 +528,13 @@ function loop(ts) {
   if (!last) last = ts; const dt = Math.min((ts - last) / 1000, 0.1); last = ts;
   updateGame(dt); draw(); requestAnimationFrame(loop);
 }
-resetGame(); requestAnimationFrame(loop);
+
+// Начальное состояние: игра НЕ запускается, пока не нажата кнопка "НАЧАТЬ СМЕНУ"
+gameStarted = false;
+resizeCanvas();
+updateHUD();
+updateSelectedInfo();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
