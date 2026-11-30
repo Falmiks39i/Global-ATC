@@ -19,12 +19,29 @@
   .start-hints b { color: #00e676; }
   #startScreen button { font-size: 1.5rem; padding: 16px 60px; border-radius: 8px; background: linear-gradient(135deg, #00e676, #00b248); color: #061020; border: none; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 0 20px rgba(0,230,118,0.3); }
   #startScreen button:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0,230,118,0.6); }
-  
+
+  /* ЭКРАН ПРОИГРЫША */
+  #gameOverScreen { position: absolute; inset: 0; background: rgba(10,2,2,0.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 250; text-align: center; backdrop-filter: blur(6px); padding: 20px; }
+  #gameOverScreen h1 { font-size: 3.5rem; color: #ff1744; margin-bottom: 8px; text-shadow: 0 0 30px rgba(255,23,68,0.5); font-weight: 800; letter-spacing: 2px;}
+  #gameOverScreen .subtitle { font-size: 1.1rem; color: #8fb8a0; margin-bottom: 28px; }
+  .stats-box { background: rgba(4,13,8,0.9); border: 1px solid #1b4b2c; border-radius: 10px; padding: 22px 36px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; min-width: 320px; }
+  .stats-box .row { display: flex; justify-content: space-between; gap: 30px; font-size: 16px; color: #8fb8a0; }
+  .stats-box .row b { color: #00e676; font-family: monospace; font-size: 18px; }
+  .stats-box .row.best b { color: #ffb74d; }
+  .stats-box .row.record b { color: #ffb74d; }
+  .new-record { color: #ffb74d; font-weight: 800; font-size: 1.2rem; margin-bottom: 20px; display: none; animation: pulseRec 1s infinite alternate; }
+  @keyframes pulseRec { from { opacity: 0.6; } to { opacity: 1; } }
+  .game-over-buttons { display: flex; gap: 14px; }
+  .game-over-buttons button { font-size: 1.1rem; padding: 14px 40px; border-radius: 8px; background: #155a2a; color: #e8f7ee; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .game-over-buttons button.primary { background: linear-gradient(135deg, #00e676, #00b248); color: #061020; }
+  .game-over-buttons button:hover { transform: scale(1.05); }
+
   /* HUD */
   .hud { position: absolute; top: 16px; left: 16px; display: flex; gap: 16px; background: rgba(4,13,8,0.85); padding: 10px 18px; border-radius: 8px; border: 1px solid #1b4b2c; font-size: 14px; pointer-events: none; }
   .hud b { color: #00e676; font-family: monospace; font-size: 16px;}
   .hud .danger b { color: #ff5252; }
   .hud .timer b { color: #ffb74d; }
+  .hud .best b { color: #ffb74d; }
   
   /* НИЖНЯЯ ПАНЕЛЬ */
   .bottom-panel { height: 130px; flex-shrink: 0; background: #091c10; border-top: 2px solid #1b4b2c; display: flex; padding: 12px; gap: 12px; z-index: 10; }
@@ -82,6 +99,7 @@
     <div>🌪 <b>Красные зоны</b> — смерчи и ураганы. Борт в зоне гибнет через 3 секунды — успейте увести!</div>
     <div>⛽ <b>Топливо</b> — следите за шкалой, иначе борт упадёт.</div>
     <div>🎯 Цель: продержаться как можно дольше, потеряв не более 5 бортов.</div>
+    <div>🏆 <b>Личный рекорд:</b> <span id="startBest">0</span> спасённых бортов</div>
   </div>
   <button id="playBtn">НАЧАТЬ СМЕНУ</button>
 </div>
@@ -94,6 +112,7 @@
     <span class="timer">Время: <b id="hudTimer">00:00</b></span>
     <span>Спасено: <b id="hudScore">0</b></span>
     <span class="danger">Потеряно: <b id="hudCrashes">0/5</b></span>
+    <span class="best">Рекорд: <b id="hudBest">0</b></span>
   </div>
 
   <div id="settingsModal">
@@ -108,6 +127,22 @@
         <input type="range" id="brightSlider" min="30" max="150" value="100">
       </div>
       <button id="closeSettings" class="primary">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ПРОИГРЫША -->
+  <div id="gameOverScreen">
+    <h1>СМЕНА ПРОВАЛЕНА</h1>
+    <div class="subtitle">Потеряно 5 бортов. Кризис поглотил регион.</div>
+    <div class="new-record" id="newRecord">🏆 НОВЫЙ РЕКОРД!</div>
+    <div class="stats-box">
+      <div class="row"><span>Спасено бортов:</span><b id="goScore">0</b></div>
+      <div class="row"><span>Время смены:</span><b id="goTime">00:00</b></div>
+      <div class="row record"><span>Личный рекорд:</span><b id="goBest">0</b></div>
+    </div>
+    <div class="game-over-buttons">
+      <button id="goRestart" class="primary">↻ Заново</button>
+      <button id="goMenu">В меню</button>
     </div>
   </div>
 </div>
@@ -253,10 +288,24 @@ let state = { planes: [], score: 0, crashes: 0 };
 let paused = false, selected = null, gameOver = false, gameStarted = false;
 let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, stormTimer = 0, nfzTimer = 0, lastDoubleTime = 0;
 
-// Скорость в единицах карты в секунду
 const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
-// Сколько секунд борт может находиться в красной зоне до крушения
 const DANGER_TIME = 3;
+
+// ============ ЛИЧНЫЙ РЕКОРД ============
+const BEST_KEY = 'globalATC_best';
+let bestScore = 0;
+try { bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch(e) { bestScore = 0; }
+
+function saveBest(value) {
+  bestScore = value;
+  try { localStorage.setItem(BEST_KEY, String(value)); } catch(e) {}
+}
+
+function updateBestDisplay() {
+  document.getElementById('hudBest').textContent = bestScore;
+  document.getElementById('startBest').textContent = bestScore;
+}
+updateBestDisplay();
 
 const bgImage = new Image();
 bgImage.src = 'map.jpg'; 
@@ -299,6 +348,7 @@ function resetGame() {
   for (let i = 0; i < 2; i++) state.planes.push(spawnRandomFlight());
   airportMenuEl.style.display = 'none';
   document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('gameOverScreen').style.display = 'none';
   document.getElementById('pauseBtn').textContent = '⏸ Пауза';
   updateHUD(); updateSelectedInfo(); resizeCanvas();
 }
@@ -309,6 +359,35 @@ function updateHUD() {
   document.getElementById('hudTimer').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
   document.getElementById('hudScore').textContent = Math.floor(state.score / 100);
   document.getElementById('hudCrashes').textContent = `${state.crashes}/5`;
+}
+
+// ============ КОНЕЦ ИГРЫ ============
+function triggerGameOver() {
+  if (gameOver) return;
+  gameOver = true;
+  selected = null;
+  updateSelectedInfo();
+  airportMenuEl.style.display = 'none';
+
+  const finalScore = Math.floor(state.score / 100);
+  const mins = Math.floor(time / 60);
+  const secs = Math.floor(time % 60).toString().padStart(2, '0');
+  const isRecord = finalScore > bestScore;
+
+  document.getElementById('goScore').textContent = finalScore;
+  document.getElementById('goTime').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
+  document.getElementById('newRecord').style.display = isRecord ? 'block' : 'none';
+
+  if (isRecord) {
+    saveBest(finalScore);
+    playSound('land');
+  } else {
+    playSound('crash');
+  }
+  document.getElementById('goBest').textContent = bestScore;
+  updateBestDisplay();
+
+  document.getElementById('gameOverScreen').style.display = 'flex';
 }
 
 function draw() {
@@ -374,7 +453,6 @@ function draw() {
 
     const px = p.x * scaleX + mapShiftX, py = p.y * scaleY + mapShiftY;
 
-    // Пульсирующее кольцо опасности
     if (p.inDanger) {
       const pulse = 1 + Math.sin(Date.now() / 150) * 0.3;
       ctx.strokeStyle = 'rgba(255,82,82,0.9)';
@@ -403,8 +481,8 @@ function draw() {
 
 function updateGame(dtReal) {
   if (gameOver || paused || !gameStarted) return;
-  const dtGame = dtReal * 2;   // таймер и топливо идут ускоренно
-  const dtSim = dtReal;        // движение — в реальном времени
+  const dtGame = dtReal * 2;
+  const dtSim = dtReal;
 
   time += dtGame;
   
@@ -447,7 +525,6 @@ function updateGame(dtReal) {
     p.fuel -= fuelBurn * dtGame;
 
     if (!isFinite(p.startX) || !isFinite(p.startY) || !isFinite(p.dest.x) || !isFinite(p.dest.y)) {
-      console.warn('BAD COORDS', p.id);
       continue;
     }
 
@@ -476,12 +553,10 @@ function updateGame(dtReal) {
       p.t = 1; p.x = endX; p.y = endY;
     }
 
-    // Погодные зоны (штормы) — просто жгут топливо
     for (const storm of storms) {
       if (Math.hypot(p.x - storm.x, p.y - storm.y) < storm.radius) { p.fuel -= 1.5 * dtGame; }
     }
 
-    // КРАСНЫЕ ЗОНЫ — таймер опасности
     let inNFZ = false;
     for (const nfz of noFlyZones) {
       if (Math.hypot(p.x - nfz.x, p.y - nfz.y) < nfz.radius) { inNFZ = true; break; }
@@ -503,7 +578,7 @@ function updateGame(dtReal) {
         addLog(`КРУШЕНИЕ: ${p.id} (красная зона)`, 'danger');
         playSound('crash');
         if (p === selected) { selected = null; updateSelectedInfo(); }
-        if (state.crashes >= 5) gameOver = true;
+        if (state.crashes >= 5) { triggerGameOver(); return; }
         continue;
       }
     } else {
@@ -514,7 +589,7 @@ function updateGame(dtReal) {
       }
     }
 
-    if (p.fuel <= 0) { p.status = 'crashed'; state.crashes++; addLog(`КРУШЕНИЕ: ${p.id} (топливо)`, 'danger'); playSound('crash'); if (p === selected) { selected = null; updateSelectedInfo(); } if (state.crashes >= 5) gameOver = true; continue; }
+    if (p.fuel <= 0) { p.status = 'crashed'; state.crashes++; addLog(`КРУШЕНИЕ: ${p.id} (топливо)`, 'danger'); playSound('crash'); if (p === selected) { selected = null; updateSelectedInfo(); } if (state.crashes >= 5) { triggerGameOver(); return; } continue; }
     if (p.t >= 1) { p.status = 'landed'; state.score += 100; addLog(`Посадка: ${p.id}`, 'success'); playSound('land'); if (p === selected) { selected = null; updateSelectedInfo(); } continue; }
   }
   state.planes = state.planes.filter(p => p.status === 'flying');
@@ -595,13 +670,27 @@ document.getElementById('pauseBtn').onclick = () => { if (!gameOver && gameStart
 document.getElementById('resetBtn').onclick = () => { resetGame(); playSound('click'); };
 document.getElementById('playBtn').onclick = () => { initAudio(); playSound('land'); resetGame(); };
 
+// Кнопки экрана проигрыша
+document.getElementById('goRestart').onclick = () => { initAudio(); resetGame(); playSound('click'); };
+document.getElementById('goMenu').onclick = () => {
+  document.getElementById('gameOverScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'flex';
+  gameStarted = false;
+  gameOver = false;
+  paused = false;
+  state = { planes: [], score: 0, crashes: 0 };
+  storms = []; noFlyZones = []; time = 0;
+  logContentEl.innerHTML = '';
+  updateHUD(); updateSelectedInfo(); updateBestDisplay();
+  playSound('click');
+};
+
 let last = 0;
 function loop(ts) {
   if (!last) last = ts; const dt = Math.min((ts - last) / 1000, 0.1); last = ts;
   updateGame(dt); draw(); requestAnimationFrame(loop);
 }
 
-// Начальное состояние: игра НЕ запускается, пока не нажата кнопка "НАЧАТЬ СМЕНУ"
 gameStarted = false;
 resizeCanvas();
 updateHUD();
