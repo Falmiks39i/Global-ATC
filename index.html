@@ -97,6 +97,7 @@
     <div>🖱 <b>Клик по самолёту</b> — выбрать борт и задать новый аэропорт назначения.</div>
     <div>⚡ <b>Скорость</b> — медл./норм./быстр. Быстрее = больше расход топлива.</div>
     <div>🌪 <b>Красные зоны</b> — смерчи и ураганы. Борт в зоне гибнет через 3 секунды — успейте увести!</div>
+    <div>🌧 <b>Жёлтые зоны</b> — непогода: дополнительный расход топлива, но не смертельно.</div>
     <div>⛽ <b>Топливо</b> — следите за шкалой, иначе борт упадёт.</div>
     <div>🎯 Цель: продержаться как можно дольше, потеряв не более 5 бортов.</div>
     <div>🏆 <b>Личный рекорд:</b> <span id="startBest">0</span> спасённых бортов</div>
@@ -415,18 +416,20 @@ function draw() {
     ctx.fillStyle = '#00e676'; ctx.fillText(ap.code, px, py - 19);
   }
 
+  // СМЕРТЕЛЬНЫЕ ЗОНЫ — КРАСНЫЕ
   for (const nfz of noFlyZones) {
     const px = nfz.x * scaleX + mapShiftX, py = nfz.y * scaleY + mapShiftY, r = nfz.radius * scaleX;
-    ctx.fillStyle = 'rgba(255,235,59,0.15)'; ctx.strokeStyle = 'rgba(255,235,59,0.8)'; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(255,82,82,0.15)'; ctx.strokeStyle = 'rgba(255,82,82,0.8)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,235,59,0.9)'; ctx.font = 'bold 14px system-ui';
+    ctx.fillStyle = 'rgba(255,82,82,0.95)'; ctx.font = 'bold 14px system-ui';
     ctx.fillText(nfz.name, px, py);
   }
+  // ПОГОДНЫЕ ЗОНЫ — ЖЁЛТЫЕ
   for (const storm of storms) {
     const px = storm.x * scaleX + mapShiftX, py = storm.y * scaleY + mapShiftY, r = storm.radius * scaleX;
-    ctx.fillStyle = 'rgba(255,82,82,0.15)'; ctx.strokeStyle = 'rgba(255,82,82,0.7)'; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(255,235,59,0.13)'; ctx.strokeStyle = 'rgba(255,235,59,0.75)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,82,82,0.9)'; ctx.font = 'bold 13px system-ui';
+    ctx.fillStyle = 'rgba(255,235,59,0.9)'; ctx.font = 'bold 13px system-ui';
     ctx.fillText(storm.name, px, py);
   }
 
@@ -504,14 +507,14 @@ function updateGame(dtReal) {
     addLog(`Метеосводка: непогода`, 'warning');
     playSound('alert');
   }
-  // Красные зоны: чаще и до MAX_NFZ одновременно
+  // Красные (смертельные) зоны: чаще и до MAX_NFZ одновременно
   if (nfzTimer > 10 && noFlyZones.length < MAX_NFZ) {
     nfzTimer = 0;
     noFlyZones.push({ x: 200 + Math.random() * (BASE_W - 400), y: 200 + Math.random() * (BASE_H - 400), radius: 75 + Math.random() * 65, life: 22, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
     addLog(`ВНИМАНИЕ! Обнаружена катастрофа!`, 'danger');
     playSound('alert');
   }
-  // Дополнительный «фоновый» спавн зоны
+  // Дополнительный «фоновый» спавн смертельной зоны
   if (Math.random() < 0.02 && noFlyZones.length < MAX_NFZ) {
     noFlyZones.push({ x: 150 + Math.random() * (BASE_W - 300), y: 150 + Math.random() * (BASE_H - 300), radius: 70 + Math.random() * 50, life: 18, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
   }
@@ -559,10 +562,12 @@ function updateGame(dtReal) {
       p.t = 1; p.x = endX; p.y = endY;
     }
 
+    // Жёлтые (погодные) зоны — жгут топливо
     for (const storm of storms) {
       if (Math.hypot(p.x - storm.x, p.y - storm.y) < storm.radius) { p.fuel -= 1.5 * dtGame; }
     }
 
+    // Красные (смертельные) зоны — таймер опасности
     let inNFZ = false;
     for (const nfz of noFlyZones) {
       if (Math.hypot(p.x - nfz.x, p.y - nfz.y) < nfz.radius) { inNFZ = true; break; }
