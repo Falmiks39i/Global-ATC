@@ -290,6 +290,7 @@ let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, storm
 
 const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
 const DANGER_TIME = 3;
+const MAX_NFZ = 5;
 
 // ============ ЛИЧНЫЙ РЕКОРД ============
 const BEST_KEY = 'globalATC_best';
@@ -503,11 +504,16 @@ function updateGame(dtReal) {
     addLog(`Метеосводка: непогода`, 'warning');
     playSound('alert');
   }
-  if (nfzTimer > 18) {
+  // Красные зоны: чаще и до MAX_NFZ одновременно
+  if (nfzTimer > 10 && noFlyZones.length < MAX_NFZ) {
     nfzTimer = 0;
-    noFlyZones.push({ x: 200 + Math.random() * (BASE_W - 400), y: 200 + Math.random() * (BASE_H - 400), radius: 70 + Math.random() * 50, life: 20, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
+    noFlyZones.push({ x: 200 + Math.random() * (BASE_W - 400), y: 200 + Math.random() * (BASE_H - 400), radius: 75 + Math.random() * 65, life: 22, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
     addLog(`ВНИМАНИЕ! Обнаружена катастрофа!`, 'danger');
     playSound('alert');
+  }
+  // Дополнительный «фоновый» спавн зоны
+  if (Math.random() < 0.02 && noFlyZones.length < MAX_NFZ) {
+    noFlyZones.push({ x: 150 + Math.random() * (BASE_W - 300), y: 150 + Math.random() * (BASE_H - 300), radius: 70 + Math.random() * 50, life: 18, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
   }
 
   storms = storms.filter(s => { s.life -= dtGame; return s.life > 0; });
@@ -570,7 +576,7 @@ function updateGame(dtReal) {
         playSound('alert');
       }
       p.dangerTimer += dtSim;
-      p.fuel -= 2 * dtGame;
+      p.fuel -= 2.5 * dtGame;
 
       if (p.dangerTimer >= DANGER_TIME) {
         p.status = 'crashed';
