@@ -66,15 +66,43 @@
   
   .action-section { display: flex; flex-direction: column; gap: 8px; justify-content: center; width: 160px; flex-shrink: 0; }
   
-  button { padding: 10px; border: none; border-radius: 4px; background: #155a2a; color: #e8f7ee; font-weight: 600; font-size: 13px; font-family: system-ui; cursor: pointer; transition: 0.15s; }
-  button:hover { background: #1e7e3a; }
-  button.primary { background: linear-gradient(135deg, #00e676, #00b248); color: #061020; }
-  button.primary:hover { box-shadow: 0 4px 12px rgba(0,230,118,0.3); }
-  button.active { background: #00e676; color: #061020; }
+  /* ОБНОВЛЕННЫЕ КНОПКИ */
+  button { 
+    padding: 10px; 
+    border: 1px solid #1b4b2c; 
+    border-radius: 6px; 
+    background: #040d06; 
+    color: #8fb8a0; 
+    font-weight: 600; 
+    font-size: 13px; 
+    font-family: system-ui; 
+    cursor: pointer; 
+    transition: 0.15s; 
+    outline: none;
+  }
+  button:hover { 
+    background: #0a1c11; 
+    border-color: #00e676; 
+    color: #00e676; 
+  }
+  button.primary { 
+    background: rgba(0,230,118,0.1); 
+    border: 1px solid #00e676; 
+    color: #00e676; 
+  }
+  button.primary:hover { 
+    background: rgba(0,230,118,0.2); 
+    box-shadow: 0 0 12px rgba(0,230,118,0.2); 
+  }
+  button.active { 
+    background: #00e676; 
+    color: #061020; 
+    border-color: #00e676;
+  }
   
   /* МЕНЮ АЭРОПОРТОВ */
   #airportMenu { position: absolute; display: none; grid-template-columns: repeat(4, 1fr); gap: 4px; background: rgba(4, 13, 8, 0.95); border: 1px solid #00e676; border-radius: 6px; padding: 6px; z-index: 50; transform: translate(-50%, -100%); }
-  #airportMenu button { padding: 6px 4px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #0a1c11; color: #e8f7ee; border: none; cursor: pointer; }
+  #airportMenu button { padding: 6px 4px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #0a1c11; color: #e8f7ee; border: 1px solid transparent; cursor: pointer; }
   #airportMenu button:hover { background: #00e676; color: #061020; }
   #airportMenu button.current { border: 1px solid #00e676; color: #00e676; }
 
@@ -174,7 +202,7 @@
   <div class="action-section">
     <button id="pauseBtn">⏸ Пауза</button>
     <button id="resetBtn" class="primary">↻ Заново</button>
-    <button id="settingsBtn" style="background: #2a4d7a; margin-top: 5px;">⚙ Настройки</button>
+    <button id="settingsBtn">⚙ Настройки</button>
   </div>
 </div>
 
