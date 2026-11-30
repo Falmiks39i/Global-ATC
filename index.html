@@ -79,7 +79,7 @@
   <div class="start-hints">
     <div>🖱 <b>Клик по самолёту</b> — выбрать борт и задать новый аэропорт назначения.</div>
     <div>⚡ <b>Скорость</b> — медл./норм./быстр. Быстрее = больше расход топлива.</div>
-    <div>🌪 <b>Красные зоны</b> — смерчи и ураганы. Борт, попавший в них, погибает.</div>
+    <div>🌪 <b>Красные зоны</b> — смерчи и ураганы. Борт в зоне гибнет через 3 секунды — успейте увести!</div>
     <div>⛽ <b>Топливо</b> — следите за шкалой, иначе борт упадёт.</div>
     <div>🎯 Цель: продержаться как можно дольше, потеряв не более 5 бортов.</div>
   </div>
@@ -253,8 +253,10 @@ let state = { planes: [], score: 0, crashes: 0 };
 let paused = false, selected = null, gameOver = false, gameStarted = false;
 let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, stormTimer = 0, nfzTimer = 0, lastDoubleTime = 0;
 
-// Скорость в единицах карты в секунду (не зависит от длины маршрута)
+// Скорость в единицах карты в секунду
 const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
+// Сколько секунд борт может находиться в красной зоне до крушения
+const DANGER_TIME = 3;
 
 const bgImage = new Image();
 bgImage.src = 'map.jpg'; 
@@ -277,7 +279,8 @@ function makeFlight(origin, dest) {
   return { 
     id: flightId, airline: airline.name, origin, dest, 
     x: origin.x, y: origin.y, startX: origin.x, startY: origin.y, t: 0,
-    speed: SPEED_NORMAL, mode: 'normal', status: 'flying', fuel: 100, angle: 0 
+    speed: SPEED_NORMAL, mode: 'normal', status: 'flying', fuel: 100, angle: 0,
+    inDanger: false, dangerTimer: 0
   };
 }
 
@@ -367,8 +370,21 @@ function draw() {
     const isSelected = selected === p;
     let color = isSelected ? '#00e676' : '#ff8a65';
     if (p.fuel < 30) color = '#ff5252';
+    if (p.inDanger) color = '#ff1744';
 
-    ctx.save(); ctx.translate(p.x * scaleX + mapShiftX, p.y * scaleY + mapShiftY); ctx.rotate(p.angle * Math.PI / 180);
+    const px = p.x * scaleX + mapShiftX, py = p.y * scaleY + mapShiftY;
+
+    // Пульсирующее кольцо опасности
+    if (p.inDanger) {
+      const pulse = 1 + Math.sin(Date.now() / 150) * 0.3;
+      ctx.strokeStyle = 'rgba(255,82,82,0.9)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(px, py, 22 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.save(); ctx.translate(px, py); ctx.rotate(p.angle * Math.PI / 180);
     ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 15;
     
     ctx.beginPath();
@@ -381,7 +397,7 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -1.5); ctx.lineTo(5, 1.5); ctx.closePath(); ctx.fill();
     ctx.restore();
 
-    if (isSelected) { ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.fillText(p.id, p.x * scaleX + mapShiftX, p.y * scaleY + mapShiftY - 22); }
+    if (isSelected) { ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.fillText(p.id, px, py - 26); }
   }
 }
 
@@ -430,13 +446,18 @@ function updateGame(dtReal) {
     let fuelBurn = p.mode === 'fast' ? 0.7 : (p.mode === 'slow' ? 0.2 : 0.4);
     p.fuel -= fuelBurn * dtGame;
 
+    if (!isFinite(p.startX) || !isFinite(p.startY) || !isFinite(p.dest.x) || !isFinite(p.dest.y)) {
+      console.warn('BAD COORDS', p.id);
+      continue;
+    }
+
     const endX = p.dest.x, endY = p.dest.y;
     const startX = p.startX, startY = p.startY;
     const dist = Math.hypot(endX - startX, endY - startY);
 
     if (dist > 0.1) {
-      // p.t — прогресс по маршруту (0..1). Скорость в единицах карты / сек.
-      p.t += (p.speed * dtSim) / dist;
+      const spd = (typeof p.speed === 'number' && p.speed > 0) ? p.speed : SPEED_NORMAL;
+      p.t += (spd * dtSim) / dist;
       if (p.t > 1) p.t = 1;
       
       const midX = (startX + endX) / 2, midY = (startY + endY) / 2;
@@ -451,14 +472,48 @@ function updateGame(dtReal) {
       const tx = 2 * mt * (cpX - startX) + 2 * p.t * (endX - cpX);
       const ty = 2 * mt * (cpY - startY) + 2 * p.t * (endY - cpY);
       p.angle = Math.atan2(ty, tx) * 180 / Math.PI;
+    } else {
+      p.t = 1; p.x = endX; p.y = endY;
     }
 
-    for (const storm of storms) { if (Math.hypot(p.x - storm.x, p.y - storm.y) < storm.radius) { p.fuel -= 1.5 * dtGame; } }
+    // Погодные зоны (штормы) — просто жгут топливо
+    for (const storm of storms) {
+      if (Math.hypot(p.x - storm.x, p.y - storm.y) < storm.radius) { p.fuel -= 1.5 * dtGame; }
+    }
 
-    let hitNFZ = false;
-    for (const nfz of noFlyZones) { if (Math.hypot(p.x - nfz.x, p.y - nfz.y) < nfz.radius) { hitNFZ = true; break; } }
+    // КРАСНЫЕ ЗОНЫ — таймер опасности
+    let inNFZ = false;
+    for (const nfz of noFlyZones) {
+      if (Math.hypot(p.x - nfz.x, p.y - nfz.y) < nfz.radius) { inNFZ = true; break; }
+    }
 
-    if (hitNFZ) { p.status = 'crashed'; state.crashes++; addLog(`КРУШЕНИЕ: ${p.id}`, 'danger'); playSound('crash'); if (p === selected) { selected = null; updateSelectedInfo(); } if (state.crashes >= 5) gameOver = true; continue; }
+    if (inNFZ) {
+      if (!p.inDanger) {
+        p.inDanger = true;
+        p.dangerTimer = 0;
+        addLog(`⚠ ${p.id} в красной зоне! Смените курс!`, 'danger');
+        playSound('alert');
+      }
+      p.dangerTimer += dtSim;
+      p.fuel -= 2 * dtGame;
+
+      if (p.dangerTimer >= DANGER_TIME) {
+        p.status = 'crashed';
+        state.crashes++;
+        addLog(`КРУШЕНИЕ: ${p.id} (красная зона)`, 'danger');
+        playSound('crash');
+        if (p === selected) { selected = null; updateSelectedInfo(); }
+        if (state.crashes >= 5) gameOver = true;
+        continue;
+      }
+    } else {
+      if (p.inDanger) {
+        p.inDanger = false;
+        p.dangerTimer = 0;
+        addLog(`✓ ${p.id} вышел из опасной зоны`, 'success');
+      }
+    }
+
     if (p.fuel <= 0) { p.status = 'crashed'; state.crashes++; addLog(`КРУШЕНИЕ: ${p.id} (топливо)`, 'danger'); playSound('crash'); if (p === selected) { selected = null; updateSelectedInfo(); } if (state.crashes >= 5) gameOver = true; continue; }
     if (p.t >= 1) { p.status = 'landed'; state.score += 100; addLog(`Посадка: ${p.id}`, 'success'); playSound('land'); if (p === selected) { selected = null; updateSelectedInfo(); } continue; }
   }
@@ -471,16 +526,27 @@ function updateSelectedInfo() {
   if (!selected || selected.status !== 'flying') {
     infoEl.style.opacity = '0.5'; infoEl.style.pointerEvents = 'none';
     document.getElementById('selId').textContent = 'Нет борта'; document.getElementById('selAir').textContent = '';
-    document.getElementById('selRoute').textContent = 'Маршрут: ---'; document.getElementById('selFuelTxt').textContent = '100%'; document.getElementById('selFuel').style.width = '100%';
+    document.getElementById('selRoute').textContent = 'Маршрут: ---';
+    document.getElementById('selFuelTxt').textContent = '100%';
+    document.getElementById('selFuelTxt').style.color = '#fff';
+    document.getElementById('selFuel').style.width = '100%';
     return;
   }
   infoEl.style.opacity = '1'; infoEl.style.pointerEvents = 'auto';
   document.getElementById('selId').textContent = selected.id;
   document.getElementById('selAir').textContent = selected.airline;
   document.getElementById('selRoute').textContent = `${selected.origin.code} → ${selected.dest.code}`;
-  document.getElementById('selFuelTxt').textContent = Math.max(0, Math.round(selected.fuel)) + '%';
   document.getElementById('selFuel').style.width = Math.max(0, selected.fuel) + '%';
   document.getElementById('selFuel').style.background = selected.fuel < 30 ? '#ff5252' : '#00e676';
+
+  if (selected.inDanger) {
+    document.getElementById('selFuelTxt').textContent = `⚠ ОПАСНОСТЬ! ${Math.max(0, Math.ceil(DANGER_TIME - selected.dangerTimer))}с`;
+    document.getElementById('selFuelTxt').style.color = '#ff1744';
+  } else {
+    document.getElementById('selFuelTxt').textContent = Math.max(0, Math.round(selected.fuel)) + '%';
+    document.getElementById('selFuelTxt').style.color = '#fff';
+  }
+
   document.querySelectorAll('.speed-btns button').forEach(b => b.classList.toggle('active', b.dataset.speed === selected.mode));
 }
 
