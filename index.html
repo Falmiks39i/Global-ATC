@@ -541,6 +541,7 @@
           <div class="status-line"><span>ЛИМИТ БОРТОВ</span><b>2 → 64</b></div>
           <div class="status-line"><span>ПОТЕРИ</span><b class="red">MAX 5</b></div>
           <div class="status-line"><span>ТРАФИК</span><b class="amber">+100% / 30с</b></div>
+          <div class="status-line"><span>КРАСНЫХ ЗОН</span><b class="red">MAX 9</b></div>
         </div>
 
         <div class="record-box">
@@ -1056,7 +1057,7 @@ let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, storm
 
 const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
 const DANGER_TIME = 3;
-const MAX_NFZ = 5;
+const MAX_NFZ = 9;            // было 5 — теперь до 9 красных зон одновременно
 
 const BEST_KEY = 'globalATC_best';
 let bestScore = 0;
@@ -1130,7 +1131,7 @@ function spawnNFZ() {
   noFlyZones.push({
     x, y,
     radius: 75 + Math.random() * 65,
-    life: 22,
+    life: 18,   // было 22 — чуть короче, чтобы зоны обновлялись чаще
     name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)]
   });
 }
@@ -1284,13 +1285,15 @@ function updateGame(dtReal) {
     addLog(`Метеосводка: непогода`, 'warning');
     playSound('alert');
   }
-  if (nfzTimer > 10 && noFlyZones.length < MAX_NFZ) {
+  // Основной спавн красных зон: чаще (6 сек вместо 10) и до MAX_NFZ = 9
+  if (nfzTimer > 6 && noFlyZones.length < MAX_NFZ) {
     nfzTimer = 0;
     spawnNFZ();
     addLog(`ВНИМАНИЕ! Обнаружена катастрофа!`, 'danger');
     playSound('alert');
   }
-  if (Math.random() < 0.02 && noFlyZones.length < MAX_NFZ) {
+  // Фоновый спавн: чаще (0.045 вместо 0.02)
+  if (Math.random() < 0.045 && noFlyZones.length < MAX_NFZ) {
     spawnNFZ();
   }
 
