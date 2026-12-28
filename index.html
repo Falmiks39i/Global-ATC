@@ -146,7 +146,6 @@
   #playBtn:active { transform: translateY(0); }
   #playBtn svg { width: 16px; height: 16px; fill: #061020; }
 
-  /* Кнопка обучения */
   #tutorialBtn {
     width: 100%; padding: 13px; border-radius: 4px; cursor: pointer;
     font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
@@ -171,7 +170,7 @@
     padding: 2px 6px; font-family: inherit; font-size: 10px; color: #8fb8a0;
   }
 
-  /* ============ ОБУЧЕНИЕ (TUTORIAL MODAL) ============ */
+  /* ============ ОБУЧЕНИЕ ============ */
   #tutorialModal {
     position: absolute; inset: 0; z-index: 400;
     background:
@@ -210,7 +209,6 @@
   .tut-topbar b { color: #00e676; }
   .tut-topbar .step-counter { font-family: 'JetBrains Mono', monospace; color: #ffb74d; }
 
-  /* Прогресс-бар */
   .tut-progress { height: 3px; background: #0a1c11; flex-shrink: 0; position: relative; overflow: hidden; }
   .tut-progress-fill { height: 100%; background: linear-gradient(90deg, #00e676, #00b248); width: 0%; transition: width 0.4s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 12px rgba(0,230,118,0.6); }
 
@@ -251,9 +249,7 @@
   .tut-text .red { color: #ff5252; }
   .tut-text .amber { color: #ffb74d; }
 
-  .tut-demo {
-    display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
-  }
+  .tut-demo { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
   .tut-demo-item {
     flex: 1; min-width: 160px;
     background: rgba(0,0,0,0.4); border: 1px solid #1b4b2c; border-radius: 6px;
@@ -267,7 +263,6 @@
   .tut-demo-item .demo-val.red { color: #ff5252; }
   .tut-demo-item .demo-val.amber { color: #ffb74d; }
 
-  /* Визуальные демо-блоки */
   .tut-visual {
     background: rgba(0,0,0,0.5); border: 1px solid #1b4b2c; border-radius: 6px;
     padding: 16px; margin-bottom: 18px;
@@ -295,9 +290,7 @@
   }
   .tut-speed-demo .btn-demo.active { background: #00e676; color: #061020; border-color: #00e676; }
 
-  .tut-keys {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
-  }
+  .tut-keys { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
   .tut-key {
     display: flex; align-items: center; gap: 8px;
     font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8fb8a0;
@@ -343,7 +336,7 @@
   }
   .tut-skip:hover { color: #8fb8a0 !important; }
 
-  /* ============ ЭКРАН ПРОИГРЫША (ДИСПЕТЧЕРСКИЙ) ============ */
+  /* ============ ЭКРАН ПРОИГРЫША ============ */
   #gameOverScreen {
     position: absolute; inset: 0; z-index: 250;
     background:
@@ -590,7 +583,6 @@
 
     <div class="tut-body" id="tutBody">
 
-      <!-- Слайд 1: Введение -->
       <div class="tut-slide active" data-slide="0">
         <div class="tut-kicker">// БРИФИНГ · ВВЕДЕНИЕ //</div>
         <div class="tut-title"><span class="icon">🛫</span>Добро пожаловать на смену</div>
@@ -619,7 +611,6 @@
         </div>
       </div>
 
-      <!-- Слайд 2: Выбор борта -->
       <div class="tut-slide" data-slide="1">
         <div class="tut-kicker">// УПРАВЛЕНИЕ · ВЫБОР БОРТА //</div>
         <div class="tut-title"><span class="icon">🖱</span>Как выбрать самолёт</div>
@@ -652,7 +643,6 @@
         </div>
       </div>
 
-      <!-- Слайд 3: Скорость -->
       <div class="tut-slide" data-slide="2">
         <div class="tut-kicker">// УПРАВЛЕНИЕ · СКОРОСТЬ //</div>
         <div class="tut-title"><span class="icon">⚡</span>Скорость и расход топлива</div>
@@ -681,7 +671,6 @@
         </div>
       </div>
 
-      <!-- Слайд 4: Красные зоны -->
       <div class="tut-slide" data-slide="3">
         <div class="tut-kicker">// ОПАСНОСТЬ · КРАСНЫЕ ЗОНЫ //</div>
         <div class="tut-title danger"><span class="icon">🌪</span>Смерчи и ураганы</div>
@@ -710,7 +699,6 @@
         </div>
       </div>
 
-      <!-- Слайд 5: Жёлтые зоны -->
       <div class="tut-slide" data-slide="4">
         <div class="tut-kicker">// ПОГОДА · ЖЁЛТЫЕ ЗОНЫ //</div>
         <div class="tut-title warn"><span class="icon">🌧</span>Непогода</div>
@@ -734,7 +722,6 @@
         </div>
       </div>
 
-      <!-- Слайд 6: Топливо -->
       <div class="tut-slide" data-slide="5">
         <div class="tut-kicker">// РЕСУРСЫ · ТОПЛИВО //</div>
         <div class="tut-title"><span class="icon">⛽</span>Топливо — это жизнь</div>
@@ -762,7 +749,6 @@
         </div>
       </div>
 
-      <!-- Слайд 7: Цель и рекорд -->
       <div class="tut-slide" data-slide="6">
         <div class="tut-kicker">// ЦЕЛЬ · РЕКОРД //</div>
         <div class="tut-title"><span class="icon">🏆</span>Цель смены</div>
@@ -962,7 +948,6 @@ const tutStepTotal = document.getElementById('tutStepTotal');
 
 tutStepTotal.textContent = TUT_TOTAL;
 
-// Создаём точки-индикаторы
 for (let i = 0; i < TUT_TOTAL; i++) {
   const d = document.createElement('div');
   d.className = 'tut-dot';
@@ -1000,30 +985,20 @@ function openTutorial() {
 
 function closeTutorial(startGame = false) {
   tutModal.classList.remove('active');
-  if (startGame) {
-    initAudio();
-    playSound('land');
-    resetGame();
-  }
+  if (startGame) { initAudio(); playSound('land'); resetGame(); }
   playSound('click');
 }
 
 document.getElementById('tutorialBtn').onclick = openTutorial;
 tutNext.onclick = () => {
-  if (tutSlide === TUT_TOTAL - 1) {
-    closeTutorial(true);
-  } else {
-    goToTutSlide(tutSlide + 1);
-  }
+  if (tutSlide === TUT_TOTAL - 1) closeTutorial(true);
+  else goToTutSlide(tutSlide + 1);
 };
 tutPrev.onclick = () => goToTutSlide(tutSlide - 1);
 tutSkip.onclick = () => closeTutorial(false);
 
-// Закрытие по ESC
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && tutModal.classList.contains('active')) {
-    closeTutorial(false);
-  }
+  if (e.key === 'Escape' && tutModal.classList.contains('active')) closeTutorial(false);
 });
 
 // ============ ОСНОВНАЯ ИГРА ============
@@ -1110,6 +1085,14 @@ function addLog(text, type = '') {
   logContentEl.scrollTop = logContentEl.scrollHeight;
 }
 
+// ============ ПРОВЕРКА КРАСНЫХ ЗОН ============
+function isInDangerZone(x, y, margin = 0) {
+  for (const nfz of noFlyZones) {
+    if (Math.hypot(x - nfz.x, y - nfz.y) < nfz.radius + margin) return true;
+  }
+  return false;
+}
+
 function makeFlight(origin, dest) {
   const airline = AIRLINES[Math.floor(Math.random() * AIRLINES.length)];
   const flightId = `${airline.code}-${Math.floor(100 + Math.random() * 900)}`;
@@ -1124,10 +1107,32 @@ function makeFlight(origin, dest) {
   };
 }
 
+// Спавн борта: аэропорт отправления выбирается вне красных зон (с запасом 30)
 function spawnRandomFlight() {
-  const o = AIRPORTS[Math.floor(Math.random() * AIRPORTS.length)];
-  let d; do { d = AIRPORTS[Math.floor(Math.random() * AIRPORTS.length)]; } while (d.code === o.code);
+  const safeAirports = AIRPORTS.filter(ap => !isInDangerZone(ap.x, ap.y, 30));
+  const pool = safeAirports.length > 0 ? safeAirports : AIRPORTS;
+  const o = pool[Math.floor(Math.random() * pool.length)];
+  let d;
+  do { d = AIRPORTS[Math.floor(Math.random() * AIRPORTS.length)]; } while (d.code === o.code);
   return makeFlight(o, d);
+}
+
+// Спавн красной зоны: не создаём прямо на летящих бортах
+function spawnNFZ() {
+  let attempts = 0;
+  let x, y;
+  const flying = state.planes.filter(p => p.status === 'flying');
+  do {
+    x = 200 + Math.random() * (BASE_W - 400);
+    y = 200 + Math.random() * (BASE_H - 400);
+    attempts++;
+  } while (attempts < 25 && flying.some(p => Math.hypot(p.x - x, p.y - y) < 140));
+  noFlyZones.push({
+    x, y,
+    radius: 75 + Math.random() * 65,
+    life: 22,
+    name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)]
+  });
 }
 
 function resetGame() {
@@ -1281,12 +1286,12 @@ function updateGame(dtReal) {
   }
   if (nfzTimer > 10 && noFlyZones.length < MAX_NFZ) {
     nfzTimer = 0;
-    noFlyZones.push({ x: 200 + Math.random() * (BASE_W - 400), y: 200 + Math.random() * (BASE_H - 400), radius: 75 + Math.random() * 65, life: 22, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
+    spawnNFZ();
     addLog(`ВНИМАНИЕ! Обнаружена катастрофа!`, 'danger');
     playSound('alert');
   }
   if (Math.random() < 0.02 && noFlyZones.length < MAX_NFZ) {
-    noFlyZones.push({ x: 150 + Math.random() * (BASE_W - 300), y: 150 + Math.random() * (BASE_H - 300), radius: 70 + Math.random() * 50, life: 18, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
+    spawnNFZ();
   }
 
   storms = storms.filter(s => { s.life -= dtGame; return s.life > 0; });
@@ -1395,18 +1400,35 @@ function updateSelectedInfo() {
   document.querySelectorAll('.speed-btns button').forEach(b => b.classList.toggle('active', b.dataset.speed === selected.mode));
 }
 
+// Меню аэропортов: блокируем аэропорты в красных зонах
 function showAirportMenu(plane, mx, my) {
   airportMenuEl.innerHTML = '';
   AIRPORTS.forEach(ap => {
-    const b = document.createElement('button'); b.textContent = ap.code;
+    const b = document.createElement('button');
+    b.textContent = ap.code;
     if (ap.code === plane.dest.code) b.classList.add('current');
-    b.onclick = (e) => { 
-      e.stopPropagation(); 
-      plane.dest = ap; 
-      plane.startX = plane.x; plane.startY = plane.y; plane.t = 0; 
-      addLog(`Курс ${plane.id} на ${ap.code}`); airportMenuEl.style.display = 'none'; updateSelectedInfo(); 
-      playSound('click');
-    };
+    
+    if (isInDangerZone(ap.x, ap.y, 20)) {
+      b.disabled = true;
+      b.style.opacity = '0.35';
+      b.style.cursor = 'not-allowed';
+      b.title = 'Аэропорт в опасной зоне';
+      b.onclick = (e) => {
+        e.stopPropagation();
+        addLog(`⚠ ${ap.code} в опасной зоне — посадка невозможна`, 'danger');
+        playSound('alert');
+      };
+    } else {
+      b.onclick = (e) => { 
+        e.stopPropagation(); 
+        plane.dest = ap; 
+        plane.startX = plane.x; plane.startY = plane.y; plane.t = 0; 
+        addLog(`Курс ${plane.id} на ${ap.code}`); 
+        airportMenuEl.style.display = 'none'; 
+        updateSelectedInfo(); 
+        playSound('click');
+      };
+    }
     airportMenuEl.appendChild(b);
   });
   airportMenuEl.style.display = 'grid';
