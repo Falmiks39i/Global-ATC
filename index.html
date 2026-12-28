@@ -1054,27 +1054,30 @@ document.getElementById('crashPlus').onclick = () => {
   if (MAX_CRASHES < 7) { MAX_CRASHES++; try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
 };
 
-// ============ АВИАКОМПАНИИ ============
+// ============ АВИАКОМПАНИИ (белый корпус + акцентная полоса/киль) ============
 const AIRLINES = [
-  { name: 'Аэрофлот',       code: 'SU', accent: '#00e676' },
-  { name: 'Emirates',       code: 'EK', accent: '#ff5252' },
-  { name: 'Lufthansa',      code: 'LH', accent: '#ffd54f' },
-  { name: 'British Airways',code: 'BA', accent: '#42a5f5' },
-  { name: 'Air France',     code: 'AF', accent: '#7986cb' },
-  { name: 'Delta',          code: 'DL', accent: '#ff7043' },
-  { name: 'Qatar Airways',  code: 'QR', accent: '#ab47bc' },
-  { name: 'Singapore',      code: 'SQ', accent: '#26c6da' }
+  { name: 'Аэрофлот',        code: 'SU', accent: '#2a6fd6', pattern: 'stripe',  tail: '#2a6fd6' },
+  { name: 'Emirates',        code: 'EK', accent: '#d62828', pattern: 'stripe',  tail: '#d62828' },
+  { name: 'Lufthansa',       code: 'LH', accent: '#f2c200', pattern: 'stripe',  tail: '#f2c200' },
+  { name: 'British Airways', code: 'BA', accent: '#1d4ed8', pattern: 'stripe',  tail: '#1d4ed8' },
+  { name: 'Air France',      code: 'AF', accent: '#3b4fa8', pattern: 'tricolor', tail: '#3b4fa8' },
+  { name: 'Delta',           code: 'DL', accent: '#e85d04', pattern: 'stripe',  tail: '#e85d04' },
+  { name: 'Qatar Airways',   code: 'QR', accent: '#7b2cbf', pattern: 'stripe',  tail: '#7b2cbf' },
+  { name: 'Singapore',       code: 'SQ', accent: '#0ea5a4', pattern: 'stripe',  tail: '#0ea5a4' }
 ];
 
-// ============ МОДЕЛЬ САМОЛЁТА ============
-function drawPlaneShape(c, color) {
-  const main = color;
-  const dark = 'rgba(0,0,0,0.35)';
-  const light = 'rgba(255,255,255,0.18)';
+// ============ МОДЕЛЬ САМОЛЁТА (белый корпус + ливрея) ============
+function drawPlaneShape(c, accent, tail, pattern) {
+  const white = '#f4f7f5';
+  const bodyDark = 'rgba(0,0,0,0.22)';
+  const bodyLight = 'rgba(255,255,255,0.85)';
+  const accentColor = accent || '#00e676';
+  const tailColor = tail || accentColor;
 
-  c.fillStyle = main;
-  c.shadowColor = main;
-  c.shadowBlur = 12;
+  // ---------- КРЫЛЬЯ (±21) ----------
+  c.fillStyle = white;
+  c.shadowColor = 'rgba(255,255,255,0.35)';
+  c.shadowBlur = 10;
   c.beginPath();
   c.moveTo(8, -4);
   c.lineTo(-8, -21);
@@ -1090,35 +1093,51 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
+  // Тёмная окантовка задней кромки
   c.shadowBlur = 0;
-  c.fillStyle = dark;
+  c.fillStyle = bodyDark;
   c.beginPath();
   c.moveTo(-6, -5); c.lineTo(-13, -21); c.lineTo(-15, -21); c.lineTo(-8, -5); c.closePath(); c.fill();
   c.beginPath();
   c.moveTo(-6, 5); c.lineTo(-13, 21); c.lineTo(-15, 21); c.lineTo(-8, 5); c.closePath(); c.fill();
 
-  c.fillStyle = dark;
+  // Законцовки крыльев в цвет акцента
+  c.fillStyle = accentColor;
+  c.beginPath();
+  c.moveTo(-13, -21); c.lineTo(-15, -21); c.lineTo(-14, -19); c.lineTo(-12, -19); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(-13, 21); c.lineTo(-15, 21); c.lineTo(-14, 19); c.lineTo(-12, 19); c.closePath(); c.fill();
+
+  // ---------- ДВИГАТЕЛИ ----------
+  c.fillStyle = 'rgba(0,0,0,0.35)';
   c.beginPath(); c.ellipse(-4, -12, 4.8, 2.8, -0.15, 0, Math.PI * 2); c.fill();
-  c.fillStyle = light;
+  c.fillStyle = 'rgba(255,255,255,0.55)';
   c.beginPath(); c.ellipse(-5.2, -12.7, 1.9, 1, -0.15, 0, Math.PI * 2); c.fill();
-  c.fillStyle = dark;
+  c.fillStyle = 'rgba(0,0,0,0.35)';
   c.beginPath(); c.ellipse(-4, 12, 4.8, 2.8, 0.15, 0, Math.PI * 2); c.fill();
-  c.fillStyle = light;
+  c.fillStyle = 'rgba(255,255,255,0.55)';
   c.beginPath(); c.ellipse(-5.2, 12.7, 1.9, 1, 0.15, 0, Math.PI * 2); c.fill();
 
-  c.fillStyle = main;
-  c.shadowColor = main;
-  c.shadowBlur = 10;
+  // ---------- ХВОСТ ----------
+  // Горизонтальные стабилизаторы — белые
+  c.fillStyle = white;
+  c.shadowColor = 'rgba(255,255,255,0.3)';
+  c.shadowBlur = 8;
   c.beginPath();
   c.moveTo(-22, -3); c.lineTo(-28, -12); c.lineTo(-31, -12); c.lineTo(-27, -2); c.closePath(); c.fill();
   c.beginPath();
   c.moveTo(-22, 3); c.lineTo(-28, 12); c.lineTo(-31, 12); c.lineTo(-27, 2); c.closePath(); c.fill();
 
+  // Вертикальный киль — в цвет хвоста (акцент)
+  c.fillStyle = tailColor;
+  c.shadowColor = tailColor;
+  c.shadowBlur = 10;
   c.beginPath();
   c.moveTo(-22, 0); c.lineTo(-33, 0); c.lineTo(-29, -3); c.lineTo(-23, -3); c.closePath(); c.fill();
 
-  c.fillStyle = main;
-  c.shadowColor = main;
+  // ---------- ФЮЗЕЛЯЖ (белый) ----------
+  c.fillStyle = white;
+  c.shadowColor = 'rgba(255,255,255,0.45)';
   c.shadowBlur = 14;
   c.beginPath();
   c.moveTo(26, 0);
@@ -1134,8 +1153,9 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
+  // Тёмная нижняя часть фюзеляжа (объём)
   c.shadowBlur = 0;
-  c.fillStyle = dark;
+  c.fillStyle = bodyDark;
   c.beginPath();
   c.moveTo(24, 1.5);
   c.quadraticCurveTo(22, 4, 18, 5);
@@ -1150,7 +1170,31 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
-  c.fillStyle = 'rgba(255,255,255,0.9)';
+  // ---------- ЛИВРЕЯ: ПОЛОСА ВДОЛЬ ФЮЗЕЛЯЖА ----------
+  if (pattern === 'tricolor') {
+    // Air France: триколор (синий / белый / красный) вдоль фюзеляжа
+    c.fillStyle = '#2a4bd7';
+    c.fillRect(-20, -1.6, 40, 1.1);
+    c.fillStyle = '#ffffff';
+    c.fillRect(-20, -0.5, 40, 1.0);
+    c.fillStyle = '#d62828';
+    c.fillRect(-20, 0.5, 40, 1.1);
+  } else {
+    // Обычная полоса по центру фюзеляжа
+    c.fillStyle = accentColor;
+    c.beginPath();
+    c.moveTo(22, 0);
+    c.quadraticCurveTo(21, -1.2, 18, -1.4);
+    c.lineTo(-24, -1.4);
+    c.lineTo(-24, 1.4);
+    c.lineTo(18, 1.4);
+    c.quadraticCurveTo(21, 1.2, 22, 0);
+    c.closePath();
+    c.fill();
+  }
+
+  // ---------- КАБИНА ----------
+  c.fillStyle = 'rgba(20,40,60,0.75)';
   c.beginPath();
   c.moveTo(23, 0);
   c.quadraticCurveTo(22, -2.2, 19, -3);
@@ -1160,43 +1204,64 @@ function drawPlaneShape(c, color) {
   c.quadraticCurveTo(22, 2.2, 23, 0);
   c.closePath();
   c.fill();
-
-  c.strokeStyle = 'rgba(0,0,0,0.5)';
-  c.lineWidth = 0.8;
+  c.strokeStyle = 'rgba(255,255,255,0.7)';
+  c.lineWidth = 0.6;
   c.beginPath(); c.moveTo(21, -2.2); c.lineTo(21, 2.2); c.stroke();
 
-  c.fillStyle = 'rgba(0,0,0,0.45)';
+  // ---------- ИЛЛЮМИНАТОРЫ ----------
+  c.fillStyle = 'rgba(20,40,60,0.55)';
   for (let x = 12; x >= -16; x -= 3.2) {
-    c.beginPath(); c.arc(x, -3.6, 0.7, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.arc(x, 3.6, 0.7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x, -3.6, 0.65, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x, 3.6, 0.65, 0, Math.PI * 2); c.fill();
   }
 
-  c.fillStyle = 'rgba(255,255,255,0.12)';
+  // ---------- БЛИК ----------
+  c.fillStyle = bodyLight;
   c.beginPath();
-  c.moveTo(22, -0.5); c.lineTo(-24, -0.5); c.lineTo(-24, 0.5); c.lineTo(22, 0.5);
+  c.moveTo(22, -0.5); c.lineTo(-24, -0.5); c.lineTo(-24, -0.2); c.lineTo(22, -0.2);
   c.closePath(); c.fill();
 }
 
-function drawPlaneOnRadar(c, px, py, angleDeg, color, scale) {
+function drawPlaneOnRadar(c, px, py, angleDeg, airline, scale, isSelected, inDanger) {
   c.save();
   c.translate(px, py);
   c.rotate(angleDeg * Math.PI / 180);
   c.scale(scale, scale);
-  drawPlaneShape(c, color);
+
+  // Подсветка выбранного / опасного (свечение под корпусом)
+  if (isSelected) {
+    c.shadowColor = '#00e676';
+    c.shadowBlur = 22;
+  } else if (inDanger) {
+    c.shadowColor = '#ff1744';
+    c.shadowBlur = 22;
+  } else {
+    c.shadowColor = 'rgba(255,255,255,0.35)';
+    c.shadowBlur = 10;
+  }
+
+  drawPlaneShape(c, airline.accent, airline.tail, airline.pattern);
+
+  // Контур выбранного борта (зелёный)
+  if (isSelected) {
+    c.shadowBlur = 0;
+    c.strokeStyle = 'rgba(0,230,118,0.95)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(0, 0, 33, 0, Math.PI * 2);
+    c.stroke();
+  }
+
   c.restore();
 }
 
-// ============ ЖИВАЯ ПОГОДА: ЕДИНЫЙ ОРГАНИЧЕСКИЙ КОНТУР ============
-// Зона хранит массив узлов полигона (angle, r) — радиус в полярных координатах.
-// Форма получается цельным «пятном» с неровной живой кромкой.
-
+// ============ ЖИВАЯ ПОГОДА ============
 function createOrganicPolygon(cx, cy, baseRadius, vertexCount) {
   const verts = [];
   const startAngle = Math.random() * Math.PI * 2;
   for (let i = 0; i < vertexCount; i++) {
     const angle = startAngle + (i / vertexCount) * Math.PI * 2;
-    // Базовый радиус с шумом: впадины и выступы
-    const noise = 0.55 + Math.random() * 0.75; // 0.55..1.30
+    const noise = 0.55 + Math.random() * 0.75;
     verts.push({
       angle,
       baseR: baseRadius * noise,
@@ -1212,23 +1277,19 @@ function updateWeatherZone(zone, dt, t) {
   zone.x += zone.vx * dt;
   zone.y += zone.vy * dt;
 
-  // Отскок от краёв
   const margin = 120;
   if (zone.x < margin) { zone.x = margin; zone.vx = Math.abs(zone.vx); }
   if (zone.x > BASE_W - margin) { zone.x = BASE_W - margin; zone.vx = -Math.abs(zone.vx); }
   if (zone.y < margin) { zone.y = margin; zone.vy = Math.abs(zone.vy); }
   if (zone.y > BASE_H - margin) { zone.y = BASE_H - margin; zone.vy = -Math.abs(zone.vy); }
 
-  // Медленное вращение всей формы
   zone.rot += zone.rotSpeed * dt;
 
-  // Пульсация вершин
   for (const v of zone.verts) {
     v.currentR = v.baseR * (1 + Math.sin(t * v.speed + v.phase) * v.wobble);
   }
 }
 
-// Построение точек полигона в экранных координатах
 function getZonePolygonScreen(zone, scaleX, scaleY) {
   const pts = [];
   const zx = zone.x * scaleX + mapShiftX;
@@ -1237,7 +1298,6 @@ function getZonePolygonScreen(zone, scaleX, scaleY) {
   for (const v of zone.verts) {
     const r = (v.currentR || v.baseR) * scaleX;
     const a = v.angle;
-    // локальные координаты с учётом вращения
     const lx = Math.cos(a) * r;
     const ly = Math.sin(a) * r;
     const rx = lx * cosR - ly * sinR;
@@ -1247,7 +1307,6 @@ function getZonePolygonScreen(zone, scaleX, scaleY) {
   return pts;
 }
 
-// Точка внутри полигона (ray casting) — для честных коллизий
 function pointInPolygon(x, y, pts) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -1261,12 +1320,10 @@ function pointInPolygon(x, y, pts) {
 }
 
 function pointInWeatherZone(zone, worldX, worldY, scaleX, scaleY, margin = 0) {
-  // Переводим мировые координаты в экранные и проверяем полигон
   const sx = worldX * scaleX + mapShiftX;
   const sy = worldY * scaleY + mapShiftY;
   const pts = getZonePolygonScreen(zone, scaleX, scaleY);
   if (pointInPolygon(sx, sy, pts)) return true;
-  // Запас по кромке (для margin > 0) — расстояние до ближайшей вершины/ребра
   if (margin > 0) {
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
@@ -1294,11 +1351,9 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
   const pts = getZonePolygonScreen(zone, scaleX, scaleY);
   if (pts.length < 3) return;
 
-  // Центр для градиента
   const zx = zone.x * scaleX + mapShiftX;
   const zy = zone.y * scaleY + mapShiftY;
 
-  // 1. Единая заливка — радиальный градиент по полигону
   const maxR = Math.max(...pts.map(p => Math.hypot(p.x - zx, p.y - zy)), 1);
   const grad = c.createRadialGradient(zx, zy, maxR * 0.1, zx, zy, maxR);
   if (isDanger) {
@@ -1312,7 +1367,6 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
   }
 
   c.beginPath();
-  // Сглаженный контур через квадратичные кривые (midpoints)
   const first = pts[0];
   const last = pts[pts.length - 1];
   let midX = (last.x + first.x) / 2;
@@ -1329,7 +1383,6 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
   c.fillStyle = grad;
   c.fill();
 
-  // 2. Живая кромка — пунктирный контур, бегущий по периметру
   c.strokeStyle = borderColor;
   c.lineWidth = 2;
   c.setLineDash(isDanger ? [8, 6] : [4, 6]);
@@ -1349,7 +1402,6 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
   c.stroke();
   c.setLineDash([]);
 
-  // 3. Внутреннее «ядро» для объёма
   c.save();
   c.beginPath();
   c.arc(zx, zy, maxR * 0.25, 0, Math.PI * 2);
@@ -1365,9 +1417,7 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
   c.fill();
   c.restore();
 
-  // 4. Внутренние эффекты: вихри/молнии или дождь
   if (isDanger) {
-    // Вращающийся спиральный вихрь
     c.strokeStyle = 'rgba(255,180,180,0.55)';
     c.lineWidth = 1.6;
     c.beginPath();
@@ -1379,7 +1429,6 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
     }
     c.stroke();
 
-    // Молнии
     c.strokeStyle = 'rgba(255,220,220,0.8)';
     c.lineWidth = 1.2;
     for (let i = 0; i < 3; i++) {
@@ -1395,7 +1444,6 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
       c.stroke();
     }
   } else {
-    // Дождь: короткие штрихи, падающие вниз
     c.strokeStyle = 'rgba(255,240,150,0.55)';
     c.lineWidth = 1;
     for (let i = 0; i < 8; i++) {
@@ -1412,7 +1460,6 @@ function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
     }
   }
 
-  // 5. Название зоны
   c.font = `bold ${isDanger ? 14 : 13}px system-ui`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
@@ -1567,7 +1614,6 @@ function addLog(text, type = '') {
   logContentEl.scrollTop = logContentEl.scrollHeight;
 }
 
-// Проверка: точка в красной зоне (с учётом полигона и запаса)
 function isInDangerZone(x, y, margin = 0) {
   const scaleX = W / BASE_W, scaleY = H / BASE_H;
   for (const nfz of noFlyZones) {
@@ -1583,7 +1629,8 @@ function makeFlight(origin, dest) {
   playSound('land');
   
   return { 
-    id: flightId, airline: airline.name, airlineCode: airline.code, airlineAccent: airline.accent,
+    id: flightId, airline: airline.name, airlineCode: airline.code,
+    airlineAccent: airline.accent, airlineTail: airline.tail, airlinePattern: airline.pattern,
     origin, dest, 
     x: origin.x, y: origin.y, startX: origin.x, startY: origin.y, t: 0,
     speed: SPEED_NORMAL, mode: 'normal', status: 'flying', fuel: 100, angle: 0,
@@ -1601,7 +1648,7 @@ function spawnRandomFlight() {
 }
 
 function createZone(x, y, baseRadius, type) {
-  const vertexCount = 10 + Math.floor(Math.random() * 5); // 10–14 вершин для неровной формы
+  const vertexCount = 10 + Math.floor(Math.random() * 5);
   return {
     x, y,
     vx: (Math.random() - 0.5) * (type === 'danger' ? 8 : 12),
@@ -1705,7 +1752,6 @@ function draw() {
 
   const simT = performance.now() / 1000;
 
-  // Погодные (жёлтые) и смертельные (красные) — единые органические пятна
   for (const storm of storms) {
     drawWeatherZone(ctx, storm, scaleX, scaleY, simT, 'weather');
   }
@@ -1730,24 +1776,26 @@ function draw() {
 
   for (const p of activePlanes) {
     const isSelected = selected === p;
-    let color = isSelected ? '#00e676' : (p.airlineAccent || '#ff8a65');
-    if (p.fuel < 30) color = '#ff5252';
-    if (p.inDanger) color = '#ff1744';
-
+    const isDanger = p.inDanger;
     const px = p.x * scaleX + mapShiftX, py = p.y * scaleY + mapShiftY;
 
-    if (p.inDanger) {
+    if (isDanger) {
       const pulse = 1 + Math.sin(Date.now() / 150) * 0.3;
       ctx.strokeStyle = 'rgba(255,82,82,0.9)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(px, py, 22 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 24 * pulse, 0, Math.PI * 2); ctx.stroke();
     }
 
-    drawPlaneOnRadar(ctx, px, py, p.angle, color, 0.75);
+    const airlineObj = {
+      accent: p.fuel < 30 ? '#ff5252' : p.airlineAccent,
+      tail: p.fuel < 30 ? '#ff5252' : p.airlineTail,
+      pattern: p.airlinePattern
+    };
+    drawPlaneOnRadar(ctx, px, py, p.angle, airlineObj, 0.75, isSelected, isDanger);
 
     if (isSelected) {
       ctx.fillStyle = '#fff';
       ctx.font = 'bold 13px system-ui';
-      ctx.fillText(p.id, px, py - 28);
+      ctx.fillText(p.id, px, py - 30);
     }
   }
 }
@@ -1831,12 +1879,10 @@ function updateGame(dtReal) {
       p.t = 1; p.x = endX; p.y = endY;
     }
 
-    // Погодные (жёлтые) — жгут топливо при заходе внутрь полигона
     for (const storm of storms) {
       if (pointInWeatherZone(storm, p.x, p.y, scaleX, scaleY, 0)) { p.fuel -= 1.5 * dtGame; }
     }
 
-    // Красные — смертельный таймер
     let inNFZ = false;
     for (const nfz of noFlyZones) {
       if (pointInWeatherZone(nfz, p.x, p.y, scaleX, scaleY, 0)) { inNFZ = true; break; }
