@@ -11,9 +11,6 @@
   #mapContainer { position: relative; flex-grow: 1; background: #020604; overflow: hidden; transition: filter 0.3s; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
-  /* ============ ОБЩИЕ ШРИФТЫ ДИСПЕТЧЕРА ============ */
-  .mono { font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace; }
-
   /* ============ СТАРТОВЫЙ ЭКРАН (ДИСПЕТЧЕРСКИЙ ПУЛЬТ) ============ */
   #startScreen {
     position: absolute; inset: 0; z-index: 200;
@@ -24,13 +21,11 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 20px; overflow-y: auto;
   }
-  /* Сканлайны */
   #startScreen::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
     mix-blend-mode: overlay; opacity: 0.5;
   }
-  /* Рамка пульта */
   .console-frame {
     position: relative; width: 100%; max-width: 1040px;
     border: 1px solid #1b4b2c;
@@ -39,15 +34,10 @@
     animation: consoleIn 0.6s cubic-bezier(.2,.8,.2,1) both;
   }
   @keyframes consoleIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
-
-  /* Уголки рамки */
-  .console-frame::before, .console-frame::after {
-    content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none;
-  }
+  .console-frame::before, .console-frame::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
   .console-frame::before { top: -1px; left: -1px; border-top: 2px solid #00e676; border-left: 2px solid #00e676; }
   .console-frame::after { bottom: -1px; right: -1px; border-bottom: 2px solid #00e676; border-right: 2px solid #00e676; }
 
-  /* Верхняя строка-статус */
   .console-topbar {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 18px; border-bottom: 1px solid #1b4b2c;
@@ -64,7 +54,6 @@
   .console-topbar .right { display: flex; gap: 18px; }
   .console-topbar b { color: #00e676; }
 
-  /* Заголовок */
   .console-head { padding: 26px 28px 18px; text-align: center; position: relative; }
   .console-head .kicker {
     font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 4px;
@@ -85,17 +74,12 @@
   }
   .console-head .sub b { color: #ffb74d; }
 
-  /* Разделитель */
   .console-divider {
     height: 1px; margin: 0 28px;
     background: linear-gradient(90deg, transparent, #1b4b2c 20%, #1b4b2c 80%, transparent);
   }
 
-  /* Сетка панелей */
-  .console-grid {
-    display: grid; grid-template-columns: 1.1fr 0.9fr;
-    gap: 0; padding: 0;
-  }
+  .console-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 0; padding: 0; }
   @media (max-width: 820px) { .console-grid { grid-template-columns: 1fr; } }
 
   .panel { padding: 20px 24px; border-right: 1px solid #1b4b2c; }
@@ -111,7 +95,6 @@
   }
   .panel-title::before { content: '▸'; color: #00e676; }
 
-  /* Список инструкций — как строки лога */
   .brief-list { display: flex; flex-direction: column; gap: 9px; }
   .brief-row {
     display: flex; align-items: flex-start; gap: 12px;
@@ -129,7 +112,6 @@
   .brief-row.warn .tag { background: rgba(255,183,77,0.12); border-color: rgba(255,183,77,0.4); color: #ffb74d; }
   .brief-row b { color: #e8f7ee; font-weight: 700; }
 
-  /* Правая панель — статус/рекорд/кнопка */
   .status-block { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
   .status-line {
     display: flex; justify-content: space-between; align-items: center;
@@ -150,7 +132,6 @@
   .record-box .label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: #ffb74d; text-transform: uppercase; }
   .record-box .value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800; color: #ffb74d; text-shadow: 0 0 14px rgba(255,183,77,0.4); }
 
-  /* CTA-кнопка в стиле пульта */
   #playBtn {
     width: 100%; padding: 16px; border-radius: 4px; cursor: pointer;
     font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 800;
@@ -159,10 +140,23 @@
     color: #061020; border: 1px solid #00e676;
     box-shadow: 0 0 24px rgba(0,230,118,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
     transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 10px;
   }
   #playBtn:hover { box-shadow: 0 0 40px rgba(0,230,118,0.6); transform: translateY(-1px); }
   #playBtn:active { transform: translateY(0); }
   #playBtn svg { width: 16px; height: 16px; fill: #061020; }
+
+  /* Кнопка обучения */
+  #tutorialBtn {
+    width: 100%; padding: 13px; border-radius: 4px; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    background: rgba(0,230,118,0.06);
+    color: #00e676; border: 1px solid rgba(0,230,118,0.4);
+    transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  #tutorialBtn:hover { background: rgba(0,230,118,0.14); border-color: #00e676; box-shadow: 0 0 18px rgba(0,230,118,0.25); }
+  #tutorialBtn svg { width: 15px; height: 15px; fill: #00e676; }
 
   .console-footer {
     padding: 10px 18px; border-top: 1px solid #1b4b2c;
@@ -176,6 +170,178 @@
     background: #0a1c11; border: 1px solid #1b4b2c; border-radius: 3px;
     padding: 2px 6px; font-family: inherit; font-size: 10px; color: #8fb8a0;
   }
+
+  /* ============ ОБУЧЕНИЕ (TUTORIAL MODAL) ============ */
+  #tutorialModal {
+    position: absolute; inset: 0; z-index: 400;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,230,118,0.03) 0px, rgba(0,230,118,0.03) 1px, transparent 1px, transparent 3px),
+      rgba(1,4,2,0.92);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; backdrop-filter: blur(6px);
+  }
+  #tutorialModal.active { display: flex; }
+  #tutorialModal::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode: overlay; opacity: 0.5;
+  }
+  .tut-frame {
+    position: relative; width: 100%; max-width: 780px;
+    border: 1px solid #1b4b2c;
+    background: linear-gradient(180deg, rgba(6,20,11,0.98), rgba(2,8,4,0.99));
+    box-shadow: 0 0 0 1px rgba(0,230,118,0.1), 0 30px 80px rgba(0,0,0,0.8), inset 0 0 80px rgba(0,230,118,0.05);
+    animation: consoleIn 0.5s cubic-bezier(.2,.8,.2,1) both;
+    display: flex; flex-direction: column;
+    max-height: 90vh;
+  }
+  .tut-frame::before, .tut-frame::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
+  .tut-frame::before { top: -1px; left: -1px; border-top: 2px solid #00e676; border-left: 2px solid #00e676; }
+  .tut-frame::after { bottom: -1px; right: -1px; border-bottom: 2px solid #00e676; border-right: 2px solid #00e676; }
+
+  .tut-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px; border-bottom: 1px solid #1b4b2c;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px;
+    color: #6f9a80; text-transform: uppercase; background: rgba(0,0,0,0.4);
+    flex-shrink: 0;
+  }
+  .tut-topbar .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00e676; box-shadow: 0 0 10px #00e676; margin-right: 7px; animation: blink 1.6s infinite; }
+  .tut-topbar b { color: #00e676; }
+  .tut-topbar .step-counter { font-family: 'JetBrains Mono', monospace; color: #ffb74d; }
+
+  /* Прогресс-бар */
+  .tut-progress { height: 3px; background: #0a1c11; flex-shrink: 0; position: relative; overflow: hidden; }
+  .tut-progress-fill { height: 100%; background: linear-gradient(90deg, #00e676, #00b248); width: 0%; transition: width 0.4s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 12px rgba(0,230,118,0.6); }
+
+  .tut-body { padding: 28px 32px; overflow-y: auto; flex-grow: 1; }
+  .tut-body::-webkit-scrollbar { width: 6px; }
+  .tut-body::-webkit-scrollbar-thumb { background: #1b4b2c; border-radius: 3px; }
+
+  .tut-slide { display: none; animation: slideIn 0.4s cubic-bezier(.2,.8,.2,1) both; }
+  .tut-slide.active { display: block; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
+  .tut-kicker {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 3px;
+    color: #4f7a60; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .tut-title {
+    font-family: 'JetBrains Mono', monospace; font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-weight: 800; letter-spacing: 2px; color: #00e676;
+    text-shadow: 0 0 20px rgba(0,230,118,0.35); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .tut-title .icon {
+    width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 22px;
+    background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.35);
+    box-shadow: 0 0 18px rgba(0,230,118,0.15);
+  }
+  .tut-title.danger { color: #ff5252; text-shadow: 0 0 20px rgba(255,82,82,0.4); }
+  .tut-title.danger .icon { background: rgba(255,82,82,0.1); border-color: rgba(255,82,82,0.4); box-shadow: 0 0 18px rgba(255,82,82,0.2); }
+  .tut-title.warn { color: #ffb74d; text-shadow: 0 0 20px rgba(255,183,77,0.35); }
+  .tut-title.warn .icon { background: rgba(255,183,77,0.1); border-color: rgba(255,183,77,0.4); box-shadow: 0 0 18px rgba(255,183,77,0.2); }
+
+  .tut-text {
+    font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.7;
+    color: #b8d4c2; margin-bottom: 18px;
+  }
+  .tut-text b { color: #00e676; font-weight: 700; }
+  .tut-text .red { color: #ff5252; }
+  .tut-text .amber { color: #ffb74d; }
+
+  .tut-demo {
+    display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .tut-demo-item {
+    flex: 1; min-width: 160px;
+    background: rgba(0,0,0,0.4); border: 1px solid #1b4b2c; border-radius: 6px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8fb8a0;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .tut-demo-item .demo-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #4f7a60; }
+  .tut-demo-item .demo-val { color: #e8f7ee; font-weight: 700; font-size: 13px; }
+  .tut-demo-item .demo-val.green { color: #00e676; }
+  .tut-demo-item .demo-val.red { color: #ff5252; }
+  .tut-demo-item .demo-val.amber { color: #ffb74d; }
+
+  /* Визуальные демо-блоки */
+  .tut-visual {
+    background: rgba(0,0,0,0.5); border: 1px solid #1b4b2c; border-radius: 6px;
+    padding: 16px; margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: center; gap: 20px;
+    flex-wrap: wrap;
+  }
+  .tut-zone-demo {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8fb8a0;
+  }
+  .tut-zone-circle {
+    width: 70px; height: 70px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tut-zone-circle.red { background: rgba(255,82,82,0.15); border: 2px solid rgba(255,82,82,0.8); color: #ff5252; animation: pulseZone 1.5s infinite alternate; }
+  .tut-zone-circle.yellow { background: rgba(255,235,59,0.13); border: 2px solid rgba(255,235,59,0.75); color: #ffeb3b; }
+  @keyframes pulseZone { from { box-shadow: 0 0 0 0 rgba(255,82,82,0.4); } to { box-shadow: 0 0 0 12px rgba(255,82,82,0); } }
+
+  .tut-speed-demo { display: flex; gap: 6px; }
+  .tut-speed-demo .btn-demo {
+    padding: 6px 12px; border-radius: 4px; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700; border: 1px solid #1b4b2c;
+    background: #040d06; color: #8fb8a0;
+  }
+  .tut-speed-demo .btn-demo.active { background: #00e676; color: #061020; border-color: #00e676; }
+
+  .tut-keys {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+  }
+  .tut-key {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8fb8a0;
+    background: rgba(0,0,0,0.4); border: 1px solid #1b4b2c; border-radius: 4px;
+    padding: 7px 12px;
+  }
+  .tut-key kbd {
+    background: #0a1c11; border: 1px solid #00e676; color: #00e676;
+    border-radius: 3px; padding: 2px 7px; font-family: inherit; font-size: 11px; font-weight: 700;
+  }
+
+  .tut-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px; border-top: 1px solid #1b4b2c;
+    background: rgba(0,0,0,0.35); flex-shrink: 0;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .tut-dots { display: flex; gap: 7px; }
+  .tut-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #1b4b2c; transition: 0.25s; cursor: pointer;
+  }
+  .tut-dot.active { background: #00e676; box-shadow: 0 0 10px rgba(0,230,118,0.6); transform: scale(1.2); }
+  .tut-dot.done { background: #00b248; }
+
+  .tut-nav { display: flex; gap: 8px; }
+  .tut-nav button {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 10px 22px; border-radius: 4px; cursor: pointer; transition: 0.2s;
+    background: #12291c; color: #e8f7ee; border: 1px solid #1b4b2c;
+  }
+  .tut-nav button:hover:not(:disabled) { border-color: #00e676; color: #00e676; transform: translateY(-1px); }
+  .tut-nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .tut-nav button.primary {
+    background: linear-gradient(180deg, #00e676, #00b248); color: #061020; border-color: #00e676;
+    box-shadow: 0 0 18px rgba(0,230,118,0.3);
+  }
+  .tut-nav button.primary:hover { box-shadow: 0 0 28px rgba(0,230,118,0.5); }
+  .tut-skip {
+    background: transparent !important; border: none !important; color: #4f7a60 !important;
+    font-size: 10px !important; padding: 6px 10px !important; letter-spacing: 1px !important;
+  }
+  .tut-skip:hover { color: #8fb8a0 !important; }
 
   /* ============ ЭКРАН ПРОИГРЫША (ДИСПЕТЧЕРСКИЙ) ============ */
   #gameOverScreen {
@@ -259,7 +425,6 @@
   .hud .timer b { color: #ffb74d; }
   .hud .best b { color: #ffb74d; }
   
-  /* НИЖНЯЯ ПАНЕЛЬ */
   .bottom-panel { height: 130px; flex-shrink: 0; background: #091c10; border-top: 2px solid #1b4b2c; display: flex; padding: 12px; gap: 12px; z-index: 10; }
   .combined-section { flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: #040d06; border: 1px solid #1b4b2c; border-radius: 6px; padding: 10px 16px; }
   .info-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
@@ -282,7 +447,6 @@
   
   .action-section { display: flex; flex-direction: column; gap: 8px; justify-content: center; width: 160px; flex-shrink: 0; }
   
-  /* ОБНОВЛЕННЫЕ КНОПКИ */
   button { 
     padding: 10px; 
     border: 1px solid #1b4b2c; 
@@ -296,33 +460,16 @@
     transition: 0.15s; 
     outline: none;
   }
-  button:hover { 
-    background: #0a1c11; 
-    border-color: #00e676; 
-    color: #00e676; 
-  }
-  button.primary { 
-    background: rgba(0,230,118,0.1); 
-    border: 1px solid #00e676; 
-    color: #00e676; 
-  }
-  button.primary:hover { 
-    background: rgba(0,230,118,0.2); 
-    box-shadow: 0 0 12px rgba(0,230,118,0.2); 
-  }
-  button.active { 
-    background: #00e676; 
-    color: #061020; 
-    border-color: #00e676;
-  }
+  button:hover { background: #0a1c11; border-color: #00e676; color: #00e676; }
+  button.primary { background: rgba(0,230,118,0.1); border: 1px solid #00e676; color: #00e676; }
+  button.primary:hover { background: rgba(0,230,118,0.2); box-shadow: 0 0 12px rgba(0,230,118,0.2); }
+  button.active { background: #00e676; color: #061020; border-color: #00e676; }
   
-  /* МЕНЮ АЭРОПОРТОВ */
   #airportMenu { position: absolute; display: none; grid-template-columns: repeat(4, 1fr); gap: 4px; background: rgba(4, 13, 8, 0.95); border: 1px solid #00e676; border-radius: 6px; padding: 6px; z-index: 50; transform: translate(-50%, -100%); }
   #airportMenu button { padding: 6px 4px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #0a1c11; color: #e8f7ee; border: 1px solid transparent; cursor: pointer; }
   #airportMenu button:hover { background: #00e676; color: #061020; }
   #airportMenu button.current { border: 1px solid #00e676; color: #00e676; }
 
-  /* НАСТРОЙКИ */
   #settingsModal { position: absolute; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 300; backdrop-filter: blur(5px); }
   .modal-content { background: #091c10; border: 2px solid #00e676; border-radius: 12px; padding: 30px; width: 350px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 0 40px rgba(0,230,118,0.2); }
   .modal-content h2 { color: #00e676; text-align: center; margin-bottom: 10px; }
@@ -331,7 +478,6 @@
   .setting-row input[type="range"] { width: 100%; cursor: pointer; accent-color: #00e676; }
   .modal-content button { margin-top: 10px; }
 
-  /* Скроллбар стартового экрана */
   #startScreen::-webkit-scrollbar { width: 6px; }
   #startScreen::-webkit-scrollbar-thumb { background: #1b4b2c; border-radius: 3px; }
 
@@ -416,6 +562,10 @@
           <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           НАЧАТЬ СМЕНУ
         </button>
+        <button id="tutorialBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 5v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+          ОБУЧЕНИЕ
+        </button>
       </div>
     </div>
 
@@ -425,6 +575,233 @@
         <span><kbd>ESC</kbd> снять выбор</span>
       </div>
       <div>READY · SECTOR ALL · 00:00</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ МОДАЛ ОБУЧЕНИЯ ============ -->
+<div id="tutorialModal">
+  <div class="tut-frame">
+    <div class="tut-topbar">
+      <div><span class="dot"></span>TRAINING MODULE · DISPATCHER BRIEFING</div>
+      <div class="step-counter">ШАГ <b id="tutStepNum">1</b> / <b id="tutStepTotal">7</b></div>
+    </div>
+    <div class="tut-progress"><div class="tut-progress-fill" id="tutProgressFill"></div></div>
+
+    <div class="tut-body" id="tutBody">
+
+      <!-- Слайд 1: Введение -->
+      <div class="tut-slide active" data-slide="0">
+        <div class="tut-kicker">// БРИФИНГ · ВВЕДЕНИЕ //</div>
+        <div class="tut-title"><span class="icon">🛫</span>Добро пожаловать на смену</div>
+        <div class="tut-text">
+          Вы — <b>главный диспетчер</b> глобального сектора. На вашем радаре одновременно десятки бортов,
+          а погода портится с каждой минутой. Ваша задача — <b>сажать самолёты</b>, обходить
+          <span class="red">смертельные зоны</span> и не допустить <b>5 крушений</b>.
+        </div>
+        <div class="tut-text">
+          Обучение состоит из <b>7 коротких шагов</b>. В конце вы будете полностью готовы к первой смене.
+          Можно пропустить в любой момент.
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item">
+            <div class="demo-label">Цель</div>
+            <div class="demo-val green">Продержаться дольше</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Лимит потерь</div>
+            <div class="demo-val red">MAX 5 бортов</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Трафик</div>
+            <div class="demo-val amber">2 → 64 борта</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 2: Выбор борта -->
+      <div class="tut-slide" data-slide="1">
+        <div class="tut-kicker">// УПРАВЛЕНИЕ · ВЫБОР БОРТА //</div>
+        <div class="tut-title"><span class="icon">🖱</span>Как выбрать самолёт</div>
+        <div class="tut-text">
+          <b>Кликните</b> по любому самолёту на радаре — он подсветится зелёным, а внизу появится
+          панель с его данными: <b>позывной</b>, <b>авиакомпания</b>, <b>маршрут</b> и <b>топливо</b>.
+        </div>
+        <div class="tut-text">
+          Рядом с бортом откроется <b>меню аэропортов</b> (сетка 4×4). Нажмите на код аэропорта — борт
+          сразу получит новый курс. Текущий пункт назначения подсвечен зелёной рамкой.
+        </div>
+        <div class="tut-keys">
+          <div class="tut-key"><kbd>ЛКМ</kbd> по борту — выбрать</div>
+          <div class="tut-key"><kbd>ЛКМ</kbd> по аэропорту — задать курс</div>
+          <div class="tut-key"><kbd>ESC</kbd> — снять выбор</div>
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item">
+            <div class="demo-label">Позывной</div>
+            <div class="demo-val green">SU-472</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Маршрут</div>
+            <div class="demo-val">SVO → LHR</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Топливо</div>
+            <div class="demo-val green">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 3: Скорость -->
+      <div class="tut-slide" data-slide="2">
+        <div class="tut-kicker">// УПРАВЛЕНИЕ · СКОРОСТЬ //</div>
+        <div class="tut-title"><span class="icon">⚡</span>Скорость и расход топлива</div>
+        <div class="tut-text">
+          Для выбранного борта доступны <b>три режима скорости</b>. Чем быстрее — тем <b>больше расход топлива</b>.
+          Медленный режим экономит топливо, но борт дольше остаётся в опасной зоне.
+        </div>
+        <div class="tut-speed-demo">
+          <div class="btn-demo">Медл.</div>
+          <div class="btn-demo active">Норм.</div>
+          <div class="btn-demo">Быстр.</div>
+        </div>
+        <div class="tut-demo" style="margin-top:14px;">
+          <div class="tut-demo-item">
+            <div class="demo-label">Медл.</div>
+            <div class="demo-val green">0.2 / сек</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Норм.</div>
+            <div class="demo-val amber">0.4 / сек</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Быстр.</div>
+            <div class="demo-val red">0.7 / сек</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 4: Красные зоны -->
+      <div class="tut-slide" data-slide="3">
+        <div class="tut-kicker">// ОПАСНОСТЬ · КРАСНЫЕ ЗОНЫ //</div>
+        <div class="tut-title danger"><span class="icon">🌪</span>Смерчи и ураганы</div>
+        <div class="tut-text">
+          <span class="red">Красные зоны</span> — это <b>смерчи, торнадо и ураганы</b>. Если борт оказался внутри,
+          запускается <b>таймер 3 секунды</b>. Успейте увести его — кликните по борту и задайте новый курс.
+        </div>
+        <div class="tut-text">
+          Пока борт в красной зоне, он <b>теряет топливо в 4 раза быстрее</b> и мигает красным кольцом.
+          Если таймер истёк — <span class="red">крушение</span>. После 5 крушений смена провалена.
+        </div>
+        <div class="tut-visual">
+          <div class="tut-zone-demo">
+            <div class="tut-zone-circle red">3с</div>
+            <span>КРАСНАЯ ЗОНА</span>
+          </div>
+          <div class="tut-zone-demo">
+            <div class="tut-zone-circle red" style="animation-delay:0.3s;">⚠</div>
+            <span>ТАЙМЕР ГОРИТ</span>
+          </div>
+        </div>
+        <div class="tut-keys">
+          <div class="tut-key"><kbd>3 сек</kbd> до крушения</div>
+          <div class="tut-key"><kbd>−2.5</kbd> топлива / сек</div>
+          <div class="tut-key"><kbd>5</kbd> крушений — конец</div>
+        </div>
+      </div>
+
+      <!-- Слайд 5: Жёлтые зоны -->
+      <div class="tut-slide" data-slide="4">
+        <div class="tut-kicker">// ПОГОДА · ЖЁЛТЫЕ ЗОНЫ //</div>
+        <div class="tut-title warn"><span class="icon">🌧</span>Непогода</div>
+        <div class="tut-text">
+          <span class="amber">Жёлтые зоны</span> — это <b>гроза, турбулентность и ливень</b>. Они <b>не смертельны</b>,
+          но борт внутри них <b>теряет топливо быстрее</b>. Если топливо закончится — самолёт упадёт.
+        </div>
+        <div class="tut-text">
+          Иногда выгоднее пролететь сквозь жёлтую зону, чем делать большой крюк. Следите за шкалой топлива
+          в нижней панели — она становится <span class="red">красной</span> при &lt; 30%.
+        </div>
+        <div class="tut-visual">
+          <div class="tut-zone-demo">
+            <div class="tut-zone-circle yellow">🌧</div>
+            <span>ЖЁЛТАЯ ЗОНА</span>
+          </div>
+          <div class="tut-zone-demo">
+            <div class="tut-zone-circle yellow">−1.5</div>
+            <span>ТОПЛИВА / СЕК</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 6: Топливо -->
+      <div class="tut-slide" data-slide="5">
+        <div class="tut-kicker">// РЕСУРСЫ · ТОПЛИВО //</div>
+        <div class="tut-title"><span class="icon">⛽</span>Топливо — это жизнь</div>
+        <div class="tut-text">
+          У каждого борта есть <b>шкала топлива</b>. Она уменьшается постоянно, а в зонах — быстрее.
+          Когда топливо достигает <b>0</b> — самолёт <span class="red">падает</span>.
+        </div>
+        <div class="tut-text">
+          В нижней панели для выбранного борта отображается <b>процент топлива</b> и цветная полоса.
+          Если полоса стала <span class="red">красной</span> — срочно сажайте борт в ближайший аэропорт.
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item">
+            <div class="demo-label">Топливо &gt; 30%</div>
+            <div class="demo-val green">● ЗЕЛЁНАЯ</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Топливо &lt; 30%</div>
+            <div class="demo-val red">● КРАСНАЯ</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Топливо = 0</div>
+            <div class="demo-val red">✖ КРУШЕНИЕ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 7: Цель и рекорд -->
+      <div class="tut-slide" data-slide="6">
+        <div class="tut-kicker">// ЦЕЛЬ · РЕКОРД //</div>
+        <div class="tut-title"><span class="icon">🏆</span>Цель смены</div>
+        <div class="tut-text">
+          Ваша цель — <b>продержаться как можно дольше</b> и спасти максимум бортов, потеряв не более 5.
+          Каждый посаженный самолёт приносит <b>+1</b> в счётчик спасённых.
+        </div>
+        <div class="tut-text">
+          <b>Личный рекорд</b> сохраняется локально и отображается в HUD и в меню. Побейте его — и
+          следующая смена начнётся с новым вызовом.
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item">
+            <div class="demo-label">Посадка</div>
+            <div class="demo-val green">+1 спасён</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">Крушение</div>
+            <div class="demo-val red">+1 потеря</div>
+          </div>
+          <div class="tut-demo-item">
+            <div class="demo-label">5 потерь</div>
+            <div class="demo-val red">Смена провалена</div>
+          </div>
+        </div>
+        <div class="tut-text" style="margin-top:14px;">
+          <b>Готовы?</b> Нажмите «Начать смену» — и удачи на радаре, диспетчер! 🛫
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tut-footer">
+      <button class="tut-skip" id="tutSkip">Пропустить обучение</button>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-nav">
+        <button id="tutPrev" disabled>← Назад</button>
+        <button id="tutNext" class="primary">Далее →</button>
+      </div>
     </div>
   </div>
 </div>
@@ -455,7 +832,6 @@
     </div>
   </div>
 
-  <!-- ЭКРАН ПРОИГРЫША -->
   <div id="gameOverScreen">
     <div class="go-frame">
       <div class="go-topbar">
@@ -570,6 +946,87 @@ function playSound(type) {
   }
 }
 
+// ============ ОБУЧЕНИЕ ============
+const TUT_TOTAL = 7;
+let tutSlide = 0;
+
+const tutModal = document.getElementById('tutorialModal');
+const tutSlides = document.querySelectorAll('.tut-slide');
+const tutDots = document.getElementById('tutDots');
+const tutPrev = document.getElementById('tutPrev');
+const tutNext = document.getElementById('tutNext');
+const tutSkip = document.getElementById('tutSkip');
+const tutProgressFill = document.getElementById('tutProgressFill');
+const tutStepNum = document.getElementById('tutStepNum');
+const tutStepTotal = document.getElementById('tutStepTotal');
+
+tutStepTotal.textContent = TUT_TOTAL;
+
+// Создаём точки-индикаторы
+for (let i = 0; i < TUT_TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'tut-dot';
+  d.dataset.index = i;
+  d.onclick = () => goToTutSlide(i);
+  tutDots.appendChild(d);
+}
+
+function updateTutUI() {
+  tutSlides.forEach((s, i) => s.classList.toggle('active', i === tutSlide));
+  document.querySelectorAll('.tut-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === tutSlide);
+    d.classList.toggle('done', i < tutSlide);
+  });
+  tutStepNum.textContent = tutSlide + 1;
+  tutProgressFill.style.width = ((tutSlide + 1) / TUT_TOTAL * 100) + '%';
+  tutPrev.disabled = tutSlide === 0;
+  tutNext.textContent = tutSlide === TUT_TOTAL - 1 ? 'Начать смену →' : 'Далее →';
+  tutNext.classList.add('primary');
+}
+
+function goToTutSlide(i) {
+  tutSlide = Math.max(0, Math.min(TUT_TOTAL - 1, i));
+  updateTutUI();
+  playSound('click');
+  document.getElementById('tutBody').scrollTop = 0;
+}
+
+function openTutorial() {
+  tutSlide = 0;
+  updateTutUI();
+  tutModal.classList.add('active');
+  playSound('click');
+}
+
+function closeTutorial(startGame = false) {
+  tutModal.classList.remove('active');
+  if (startGame) {
+    initAudio();
+    playSound('land');
+    resetGame();
+  }
+  playSound('click');
+}
+
+document.getElementById('tutorialBtn').onclick = openTutorial;
+tutNext.onclick = () => {
+  if (tutSlide === TUT_TOTAL - 1) {
+    closeTutorial(true);
+  } else {
+    goToTutSlide(tutSlide + 1);
+  }
+};
+tutPrev.onclick = () => goToTutSlide(tutSlide - 1);
+tutSkip.onclick = () => closeTutorial(false);
+
+// Закрытие по ESC
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && tutModal.classList.contains('active')) {
+    closeTutorial(false);
+  }
+});
+
+// ============ ОСНОВНАЯ ИГРА ============
 const canvas = document.getElementById('radar'), ctx = canvas.getContext('2d');
 const airportMenuEl = document.getElementById('airportMenu');
 const logContentEl = document.getElementById('logContent');
@@ -626,7 +1083,6 @@ const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
 const DANGER_TIME = 3;
 const MAX_NFZ = 5;
 
-// ============ ЛИЧНЫЙ РЕКОРД ============
 const BEST_KEY = 'globalATC_best';
 let bestScore = 0;
 try { bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch(e) { bestScore = 0; }
@@ -696,7 +1152,6 @@ function updateHUD() {
   document.getElementById('hudCrashes').textContent = `${state.crashes}/5`;
 }
 
-// ============ КОНЕЦ ИГРЫ ============
 function triggerGameOver() {
   if (gameOver) return;
   gameOver = true;
@@ -713,12 +1168,7 @@ function triggerGameOver() {
   document.getElementById('goTime').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
   document.getElementById('newRecord').style.display = isRecord ? 'block' : 'none';
 
-  if (isRecord) {
-    saveBest(finalScore);
-    playSound('land');
-  } else {
-    playSound('crash');
-  }
+  if (isRecord) { saveBest(finalScore); playSound('land'); } else { playSound('crash'); }
   document.getElementById('goBest').textContent = bestScore;
   updateBestDisplay();
 
@@ -729,9 +1179,8 @@ function draw() {
   ctx.fillStyle = '#020604'; ctx.fillRect(0, 0, W, H);
   const scaleX = W / BASE_W, scaleY = H / BASE_H;
 
-  if (bgLoaded) {
-    ctx.drawImage(bgImage, 0, 0, W, H);
-  } else {
+  if (bgLoaded) { ctx.drawImage(bgImage, 0, 0, W, H); }
+  else {
     ctx.strokeStyle = 'rgba(0,230,118,0.1)'; ctx.lineWidth = 1;
     for (let i = -180; i <= 180; i += 15) { const x = (i + 180) / 360 * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let i = -60; i <= 80; i += 15) { const y = (85 - i) / 150 * H; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
@@ -740,16 +1189,13 @@ function draw() {
   ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   
   for (const ap of AIRPORTS) {
-    const px = ap.x * scaleX + mapShiftX;
-    const py = ap.y * scaleY + mapShiftY;
-    
+    const px = ap.x * scaleX + mapShiftX, py = ap.y * scaleY + mapShiftY;
     ctx.fillStyle = 'rgba(0,230,118,0.2)'; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#00e676'; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.beginPath(); ctx.roundRect(px - 20, py - 28, 40, 18, 4); ctx.fill();
     ctx.fillStyle = '#00e676'; ctx.fillText(ap.code, px, py - 19);
   }
 
-  // СМЕРТЕЛЬНЫЕ ЗОНЫ — КРАСНЫЕ
   for (const nfz of noFlyZones) {
     const px = nfz.x * scaleX + mapShiftX, py = nfz.y * scaleY + mapShiftY, r = nfz.radius * scaleX;
     ctx.fillStyle = 'rgba(255,82,82,0.15)'; ctx.strokeStyle = 'rgba(255,82,82,0.8)'; ctx.lineWidth = 2;
@@ -757,7 +1203,6 @@ function draw() {
     ctx.fillStyle = 'rgba(255,82,82,0.95)'; ctx.font = 'bold 14px system-ui';
     ctx.fillText(nfz.name, px, py);
   }
-  // ПОГОДНЫЕ ЗОНЫ — ЖЁЛТЫЕ
   for (const storm of storms) {
     const px = storm.x * scaleX + mapShiftX, py = storm.y * scaleY + mapShiftY, r = storm.radius * scaleX;
     ctx.fillStyle = 'rgba(255,235,59,0.13)'; ctx.strokeStyle = 'rgba(255,235,59,0.75)'; ctx.lineWidth = 2;
@@ -777,7 +1222,6 @@ function draw() {
       const arcOffset = Math.hypot(endX - startX, endY - startY) * 0.2;
       const angle = Math.atan2(endY - startY, endX - startX);
       const cpX = midX - Math.sin(angle) * arcOffset, cpY = midY + Math.cos(angle) * arcOffset;
-      
       ctx.beginPath(); ctx.moveTo(startX, startY); ctx.quadraticCurveTo(cpX, cpY, endX, endY); ctx.stroke(); ctx.setLineDash([]);
     }
   }
@@ -792,22 +1236,17 @@ function draw() {
 
     if (p.inDanger) {
       const pulse = 1 + Math.sin(Date.now() / 150) * 0.3;
-      ctx.strokeStyle = 'rgba(255,82,82,0.9)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(px, py, 22 * pulse, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,82,82,0.9)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px, py, 22 * pulse, 0, Math.PI * 2); ctx.stroke();
     }
 
     ctx.save(); ctx.translate(px, py); ctx.rotate(p.angle * Math.PI / 180);
     ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 15;
-    
     ctx.beginPath();
     ctx.moveTo(16, 0); ctx.quadraticCurveTo(10, -3, 4, -3.5); ctx.lineTo(-2, -15); ctx.lineTo(-6, -15); ctx.lineTo(-6, -3.5); 
     ctx.lineTo(-12, -2); ctx.lineTo(-15, -6); ctx.lineTo(-17, -6); ctx.lineTo(-15, 0); ctx.lineTo(-17, 6); ctx.lineTo(-15, 6); 
     ctx.lineTo(-12, 2); ctx.lineTo(-6, 3.5); ctx.lineTo(-6, 15); ctx.lineTo(-2, 15); ctx.lineTo(4, 3.5); ctx.quadraticCurveTo(10, 3, 16, 0); 
     ctx.closePath(); ctx.fill();
-
     ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'; ctx.shadowBlur = 0; 
     ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -1.5); ctx.lineTo(5, 1.5); ctx.closePath(); ctx.fill();
     ctx.restore();
@@ -840,14 +1279,12 @@ function updateGame(dtReal) {
     addLog(`Метеосводка: непогода`, 'warning');
     playSound('alert');
   }
-  // Красные (смертельные) зоны: чаще и до MAX_NFZ одновременно
   if (nfzTimer > 10 && noFlyZones.length < MAX_NFZ) {
     nfzTimer = 0;
     noFlyZones.push({ x: 200 + Math.random() * (BASE_W - 400), y: 200 + Math.random() * (BASE_H - 400), radius: 75 + Math.random() * 65, life: 22, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
     addLog(`ВНИМАНИЕ! Обнаружена катастрофа!`, 'danger');
     playSound('alert');
   }
-  // Дополнительный «фоновый» спавн смертельной зоны
   if (Math.random() < 0.02 && noFlyZones.length < MAX_NFZ) {
     noFlyZones.push({ x: 150 + Math.random() * (BASE_W - 300), y: 150 + Math.random() * (BASE_H - 300), radius: 70 + Math.random() * 50, life: 18, name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)] });
   }
@@ -866,9 +1303,7 @@ function updateGame(dtReal) {
     let fuelBurn = p.mode === 'fast' ? 0.7 : (p.mode === 'slow' ? 0.2 : 0.4);
     p.fuel -= fuelBurn * dtGame;
 
-    if (!isFinite(p.startX) || !isFinite(p.startY) || !isFinite(p.dest.x) || !isFinite(p.dest.y)) {
-      continue;
-    }
+    if (!isFinite(p.startX) || !isFinite(p.startY) || !isFinite(p.dest.x) || !isFinite(p.dest.y)) continue;
 
     const endX = p.dest.x, endY = p.dest.y;
     const startX = p.startX, startY = p.startY;
@@ -878,16 +1313,13 @@ function updateGame(dtReal) {
       const spd = (typeof p.speed === 'number' && p.speed > 0) ? p.speed : SPEED_NORMAL;
       p.t += (spd * dtSim) / dist;
       if (p.t > 1) p.t = 1;
-      
       const midX = (startX + endX) / 2, midY = (startY + endY) / 2;
       const arcOffset = dist * 0.2;
       const angle = Math.atan2(endY - startY, endX - startX);
       const cpX = midX - Math.sin(angle) * arcOffset, cpY = midY + Math.cos(angle) * arcOffset;
-      
       const mt = 1 - p.t;
       p.x = mt * mt * startX + 2 * mt * p.t * cpX + p.t * p.t * endX;
       p.y = mt * mt * startY + 2 * mt * p.t * cpY + p.t * p.t * endY;
-      
       const tx = 2 * mt * (cpX - startX) + 2 * p.t * (endX - cpX);
       const ty = 2 * mt * (cpY - startY) + 2 * p.t * (endY - cpY);
       p.angle = Math.atan2(ty, tx) * 180 / Math.PI;
@@ -895,12 +1327,10 @@ function updateGame(dtReal) {
       p.t = 1; p.x = endX; p.y = endY;
     }
 
-    // Жёлтые (погодные) зоны — жгут топливо
     for (const storm of storms) {
       if (Math.hypot(p.x - storm.x, p.y - storm.y) < storm.radius) { p.fuel -= 1.5 * dtGame; }
     }
 
-    // Красные (смертельные) зоны — таймер опасности
     let inNFZ = false;
     for (const nfz of noFlyZones) {
       if (Math.hypot(p.x - nfz.x, p.y - nfz.y) < nfz.radius) { inNFZ = true; break; }
@@ -908,17 +1338,14 @@ function updateGame(dtReal) {
 
     if (inNFZ) {
       if (!p.inDanger) {
-        p.inDanger = true;
-        p.dangerTimer = 0;
+        p.inDanger = true; p.dangerTimer = 0;
         addLog(`⚠ ${p.id} в красной зоне! Смените курс!`, 'danger');
         playSound('alert');
       }
       p.dangerTimer += dtSim;
       p.fuel -= 2.5 * dtGame;
-
       if (p.dangerTimer >= DANGER_TIME) {
-        p.status = 'crashed';
-        state.crashes++;
+        p.status = 'crashed'; state.crashes++;
         addLog(`КРУШЕНИЕ: ${p.id} (красная зона)`, 'danger');
         playSound('crash');
         if (p === selected) { selected = null; updateSelectedInfo(); }
@@ -927,8 +1354,7 @@ function updateGame(dtReal) {
       }
     } else {
       if (p.inDanger) {
-        p.inDanger = false;
-        p.dangerTimer = 0;
+        p.inDanger = false; p.dangerTimer = 0;
         addLog(`✓ ${p.id} вышел из опасной зоны`, 'success');
       }
     }
@@ -1014,7 +1440,6 @@ document.getElementById('pauseBtn').onclick = () => { if (!gameOver && gameStart
 document.getElementById('resetBtn').onclick = () => { resetGame(); playSound('click'); };
 document.getElementById('playBtn').onclick = () => { initAudio(); playSound('land'); resetGame(); };
 
-// Кнопки экрана проигрыша
 document.getElementById('goRestart').onclick = () => { initAudio(); resetGame(); playSound('click'); };
 document.getElementById('goMenu').onclick = () => {
   document.getElementById('gameOverScreen').style.display = 'none';
