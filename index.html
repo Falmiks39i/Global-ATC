@@ -123,6 +123,43 @@
   .status-line .amber { color: #ffb74d; }
   .status-line .red { color: #ff5252; }
 
+  /* ============ НАСТРОЙКА СЛОЖНОСТИ ============ */
+  .difficulty-box {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid #1b4b2c;
+    border-radius: 4px;
+  }
+  .difficulty-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    color: #4f7a60; text-transform: uppercase; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .difficulty-title::before { content: '⚙'; color: #00e676; font-size: 11px; }
+  .diff-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .diff-row:last-child { margin-bottom: 0; }
+  .diff-row label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8fb8a0;
+  }
+  .diff-row label .val {
+    color: #00e676; font-size: 13px; font-weight: 800;
+    background: rgba(0,230,118,0.08);
+    border: 1px solid rgba(0,230,118,0.3);
+    border-radius: 3px; padding: 1px 8px; min-width: 30px; text-align: center;
+  }
+  .diff-row label .val.red { color: #ff5252; background: rgba(255,82,82,0.08); border-color: rgba(255,82,82,0.35); }
+  .diff-row input[type="range"] {
+    width: 100%; cursor: pointer; accent-color: #00e676;
+    height: 4px;
+  }
+  .diff-row.red input[type="range"] { accent-color: #ff5252; }
+  .diff-hint {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #4f7a60;
+    letter-spacing: 0.5px; margin-top: 2px;
+  }
+
   .record-box {
     display: flex; align-items: center; justify-content: space-between;
     padding: 12px 14px; margin-bottom: 18px;
@@ -530,7 +567,7 @@
           </div>
           <div class="brief-row">
             <div class="tag">🎯</div>
-            <div><b>Цель</b> — продержаться как можно дольше, потеряв не более 5 бортов.</div>
+            <div><b>Цель</b> — продержаться как можно дольше, потеряв не более выбранного лимита бортов.</div>
           </div>
         </div>
       </div>
@@ -539,9 +576,24 @@
         <div class="panel-title">Сводка смены</div>
         <div class="status-block">
           <div class="status-line"><span>ЛИМИТ БОРТОВ</span><b>2 → 64</b></div>
-          <div class="status-line"><span>ПОТЕРИ</span><b class="red">MAX 5</b></div>
+          <div class="status-line"><span>ПОТЕРИ</span><b class="red" id="summaryMaxCrashes">MAX 5</b></div>
           <div class="status-line"><span>ТРАФИК</span><b class="amber">+100% / 30с</b></div>
-          <div class="status-line"><span>КРАСНЫХ ЗОН</span><b class="red">MAX 6</b></div>
+          <div class="status-line"><span>КРАСНЫХ ЗОН</span><b class="red" id="summaryMaxNfz">MAX 6</b></div>
+        </div>
+
+        <!-- НАСТРОЙКА СЛОЖНОСТИ -->
+        <div class="difficulty-box">
+          <div class="difficulty-title">Настройка сложности</div>
+          <div class="diff-row">
+            <label>Красные зоны <span class="val red" id="nfzVal">6</span></label>
+            <input type="range" id="nfzSlider" min="5" max="10" step="1" value="6">
+            <div class="diff-hint">От 5 до 10 одновременно</div>
+          </div>
+          <div class="diff-row red">
+            <label>Лимит потерь <span class="val red" id="crashVal">5</span></label>
+            <input type="range" id="crashSlider" min="3" max="7" step="1" value="5">
+            <div class="diff-hint">От 3 до 7 бортов</div>
+          </div>
         </div>
 
         <div class="record-box">
@@ -590,7 +642,7 @@
         <div class="tut-text">
           Вы — <b>главный диспетчер</b> глобального сектора. На вашем радаре одновременно десятки бортов,
           а погода портится с каждой минутой. Ваша задача — <b>сажать самолёты</b>, обходить
-          <span class="red">смертельные зоны</span> и не допустить <b>5 крушений</b>.
+          <span class="red">смертельные зоны</span> и не допустить <b>установленного лимита крушений</b>.
         </div>
         <div class="tut-text">
           Обучение состоит из <b>7 коротких шагов</b>. В конце вы будете полностью готовы к первой смене.
@@ -603,7 +655,7 @@
           </div>
           <div class="tut-demo-item">
             <div class="demo-label">Лимит потерь</div>
-            <div class="demo-val red">MAX 5 бортов</div>
+            <div class="demo-val red">3–7 бортов</div>
           </div>
           <div class="tut-demo-item">
             <div class="demo-label">Трафик</div>
@@ -681,7 +733,7 @@
         </div>
         <div class="tut-text">
           Пока борт в красной зоне, он <b>теряет топливо в 4 раза быстрее</b> и мигает красным кольцом.
-          Если таймер истёк — <span class="red">крушение</span>. После 5 крушений смена провалена.
+          Если таймер истёк — <span class="red">крушение</span>. После исчерпания лимита потерь смена провалена.
         </div>
         <div class="tut-visual">
           <div class="tut-zone-demo">
@@ -696,7 +748,7 @@
         <div class="tut-keys">
           <div class="tut-key"><kbd>3 сек</kbd> до крушения</div>
           <div class="tut-key"><kbd>−2.5</kbd> топлива / сек</div>
-          <div class="tut-key"><kbd>5</kbd> крушений — конец</div>
+          <div class="tut-key"><kbd>3–7</kbd> лимит потерь</div>
         </div>
       </div>
 
@@ -754,7 +806,7 @@
         <div class="tut-kicker">// ЦЕЛЬ · РЕКОРД //</div>
         <div class="tut-title"><span class="icon">🏆</span>Цель смены</div>
         <div class="tut-text">
-          Ваша цель — <b>продержаться как можно дольше</b> и спасти максимум бортов, потеряв не более 5.
+          Ваша цель — <b>продержаться как можно дольше</b> и спасти максимум бортов, не исчерпав лимит потерь.
           Каждый посаженный самолёт приносит <b>+1</b> в счётчик спасённых.
         </div>
         <div class="tut-text">
@@ -771,8 +823,8 @@
             <div class="demo-val red">+1 потеря</div>
           </div>
           <div class="tut-demo-item">
-            <div class="demo-label">5 потерь</div>
-            <div class="demo-val red">Смена провалена</div>
+            <div class="demo-label">Лимит</div>
+            <div class="demo-val red">3–7 потерь</div>
           </div>
         </div>
         <div class="tut-text" style="margin-top:14px;">
@@ -828,7 +880,7 @@
       <div class="go-head">
         <div class="go-kicker">// CRITICAL FAILURE //</div>
         <h1>СМЕНА ПРОВАЛЕНА</h1>
-        <div class="subtitle">Потеряно 5 бортов. Кризис поглотил регион.</div>
+        <div class="subtitle" id="goSubtitle">Потеряно 5 бортов. Кризис поглотил регион.</div>
       </div>
       <div class="new-record" id="newRecord">🏆 НОВЫЙ РЕКОРД!</div>
       <div class="stats-box">
@@ -933,6 +985,52 @@ function playSound(type) {
   }
 }
 
+// ============ СЛОЖНОСТЬ (сохраняется в localStorage) ============
+const DIFF_NFZ_KEY = 'globalATC_maxNfz';
+const DIFF_CRASH_KEY = 'globalATC_maxCrashes';
+
+let MAX_NFZ = 6;       // 5..10
+let MAX_CRASHES = 5;   // 3..7
+
+try {
+  const n = parseInt(localStorage.getItem(DIFF_NFZ_KEY) || '6', 10);
+  if (n >= 5 && n <= 10) MAX_NFZ = n;
+  const c = parseInt(localStorage.getItem(DIFF_CRASH_KEY) || '5', 10);
+  if (c >= 3 && c <= 7) MAX_CRASHES = c;
+} catch(e) {}
+
+const nfzSlider = document.getElementById('nfzSlider');
+const crashSlider = document.getElementById('crashSlider');
+const nfzVal = document.getElementById('nfzVal');
+const crashVal = document.getElementById('crashVal');
+const summaryMaxNfz = document.getElementById('summaryMaxNfz');
+const summaryMaxCrashes = document.getElementById('summaryMaxCrashes');
+
+function refreshDifficultyUI() {
+  nfzSlider.value = MAX_NFZ;
+  crashSlider.value = MAX_CRASHES;
+  nfzVal.textContent = MAX_NFZ;
+  crashVal.textContent = MAX_CRASHES;
+  summaryMaxNfz.textContent = `MAX ${MAX_NFZ}`;
+  summaryMaxCrashes.textContent = `MAX ${MAX_CRASHES}`;
+  document.getElementById('hudCrashes').textContent = `${state.crashes}/${MAX_CRASHES}`;
+  document.getElementById('goSubtitle').textContent = `Потеряно ${MAX_CRASHES} бортов. Кризис поглотил регион.`;
+}
+
+nfzSlider.addEventListener('input', (e) => {
+  MAX_NFZ = parseInt(e.target.value, 10);
+  try { localStorage.setItem(DIFF_NFZ_KEY, String(MAX_NFZ)); } catch(err) {}
+  refreshDifficultyUI();
+  playSound('click');
+});
+crashSlider.addEventListener('input', (e) => {
+  MAX_CRASHES = parseInt(e.target.value, 10);
+  try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {}
+  refreshDifficultyUI();
+  playSound('click');
+});
+refreshDifficultyUI();
+
 // ============ АВИАКОМПАНИИ (случайное присвоение) ============
 const AIRLINES = [
   { name: 'Аэрофлот',       code: 'SU', accent: '#00e676' },
@@ -951,11 +1049,10 @@ function drawPlaneShape(c, color) {
   const dark = 'rgba(0,0,0,0.35)';
   const light = 'rgba(255,255,255,0.18)';
 
-  // ---------- КРЫЛЬЯ (уменьшенный размах: ±22 вместо ±34) ----------
+  // ---------- КРЫЛЬЯ (±21) ----------
   c.fillStyle = main;
   c.shadowColor = main;
   c.shadowBlur = 12;
-  // Верхнее крыло
   c.beginPath();
   c.moveTo(8, -4);
   c.lineTo(-8, -21);
@@ -963,7 +1060,6 @@ function drawPlaneShape(c, color) {
   c.lineTo(-6, -5);
   c.closePath();
   c.fill();
-  // Нижнее крыло
   c.beginPath();
   c.moveTo(8, 4);
   c.lineTo(-8, 21);
@@ -972,7 +1068,6 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
-  // Тёмная окантовка задней кромки
   c.shadowBlur = 0;
   c.fillStyle = dark;
   c.beginPath();
@@ -980,52 +1075,28 @@ function drawPlaneShape(c, color) {
   c.beginPath();
   c.moveTo(-6, 5); c.lineTo(-13, 21); c.lineTo(-15, 21); c.lineTo(-8, 5); c.closePath(); c.fill();
 
-  // ---------- ДВИГАТЕЛИ ПОД КРЫЛЬЯМИ (ближе к фюзеляжу) ----------
+  // ---------- ДВИГАТЕЛИ ----------
   c.fillStyle = dark;
   c.shadowBlur = 0;
-  c.beginPath();
-  c.ellipse(-4, -12, 4.8, 2.8, -0.15, 0, Math.PI * 2);
-  c.fill();
+  c.beginPath(); c.ellipse(-4, -12, 4.8, 2.8, -0.15, 0, Math.PI * 2); c.fill();
   c.fillStyle = light;
-  c.beginPath();
-  c.ellipse(-5.2, -12.7, 1.9, 1, -0.15, 0, Math.PI * 2);
-  c.fill();
+  c.beginPath(); c.ellipse(-5.2, -12.7, 1.9, 1, -0.15, 0, Math.PI * 2); c.fill();
   c.fillStyle = dark;
-  c.beginPath();
-  c.ellipse(-4, 12, 4.8, 2.8, 0.15, 0, Math.PI * 2);
-  c.fill();
+  c.beginPath(); c.ellipse(-4, 12, 4.8, 2.8, 0.15, 0, Math.PI * 2); c.fill();
   c.fillStyle = light;
-  c.beginPath();
-  c.ellipse(-5.2, 12.7, 1.9, 1, 0.15, 0, Math.PI * 2);
-  c.fill();
+  c.beginPath(); c.ellipse(-5.2, 12.7, 1.9, 1, 0.15, 0, Math.PI * 2); c.fill();
 
-  // ---------- ХВОСТОВОЕ ОПЕРЕНИЕ (компактнее) ----------
+  // ---------- ХВОСТ ----------
   c.fillStyle = main;
   c.shadowColor = main;
   c.shadowBlur = 10;
   c.beginPath();
-  c.moveTo(-22, -3);
-  c.lineTo(-28, -12);
-  c.lineTo(-31, -12);
-  c.lineTo(-27, -2);
-  c.closePath();
-  c.fill();
+  c.moveTo(-22, -3); c.lineTo(-28, -12); c.lineTo(-31, -12); c.lineTo(-27, -2); c.closePath(); c.fill();
   c.beginPath();
-  c.moveTo(-22, 3);
-  c.lineTo(-28, 12);
-  c.lineTo(-31, 12);
-  c.lineTo(-27, 2);
-  c.closePath();
-  c.fill();
+  c.moveTo(-22, 3); c.lineTo(-28, 12); c.lineTo(-31, 12); c.lineTo(-27, 2); c.closePath(); c.fill();
 
-  // Вертикальный стабилизатор
   c.beginPath();
-  c.moveTo(-22, 0);
-  c.lineTo(-33, 0);
-  c.lineTo(-29, -3);
-  c.lineTo(-23, -3);
-  c.closePath();
-  c.fill();
+  c.moveTo(-22, 0); c.lineTo(-33, 0); c.lineTo(-29, -3); c.lineTo(-23, -3); c.closePath(); c.fill();
 
   // ---------- ФЮЗЕЛЯЖ ----------
   c.fillStyle = main;
@@ -1045,7 +1116,6 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
-  // Тёмная нижняя часть фюзеляжа
   c.shadowBlur = 0;
   c.fillStyle = dark;
   c.beginPath();
@@ -1076,9 +1146,7 @@ function drawPlaneShape(c, color) {
 
   c.strokeStyle = 'rgba(0,0,0,0.5)';
   c.lineWidth = 0.8;
-  c.beginPath();
-  c.moveTo(21, -2.2); c.lineTo(21, 2.2);
-  c.stroke();
+  c.beginPath(); c.moveTo(21, -2.2); c.lineTo(21, 2.2); c.stroke();
 
   // ---------- ИЛЛЮМИНАТОРЫ ----------
   c.fillStyle = 'rgba(0,0,0,0.45)';
@@ -1090,12 +1158,8 @@ function drawPlaneShape(c, color) {
   // ---------- БЛИК ----------
   c.fillStyle = 'rgba(255,255,255,0.12)';
   c.beginPath();
-  c.moveTo(22, -0.5);
-  c.lineTo(-24, -0.5);
-  c.lineTo(-24, 0.5);
-  c.lineTo(22, 0.5);
-  c.closePath();
-  c.fill();
+  c.moveTo(22, -0.5); c.lineTo(-24, -0.5); c.lineTo(-24, 0.5); c.lineTo(22, 0.5);
+  c.closePath(); c.fill();
 }
 
 function drawPlaneOnRadar(c, px, py, angleDeg, color, scale) {
@@ -1225,7 +1289,6 @@ let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, storm
 
 const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
 const DANGER_TIME = 3;
-const MAX_NFZ = 6;
 
 const BEST_KEY = 'globalATC_best';
 let bestScore = 0;
@@ -1261,7 +1324,6 @@ function isInDangerZone(x, y, margin = 0) {
   return false;
 }
 
-// Случайная авиакомпания для каждого борта
 function makeFlight(origin, dest) {
   const airline = AIRLINES[Math.floor(Math.random() * AIRLINES.length)];
   const flightId = `${airline.code}-${Math.floor(100 + Math.random() * 900)}`;
@@ -1322,7 +1384,7 @@ function updateHUD() {
   const secs = Math.floor(time % 60).toString().padStart(2, '0');
   document.getElementById('hudTimer').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
   document.getElementById('hudScore').textContent = Math.floor(state.score / 100);
-  document.getElementById('hudCrashes').textContent = `${state.crashes}/5`;
+  document.getElementById('hudCrashes').textContent = `${state.crashes}/${MAX_CRASHES}`;
 }
 
 function triggerGameOver() {
@@ -1340,6 +1402,7 @@ function triggerGameOver() {
   document.getElementById('goScore').textContent = finalScore;
   document.getElementById('goTime').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
   document.getElementById('newRecord').style.display = isRecord ? 'block' : 'none';
+  document.getElementById('goSubtitle').textContent = `Потеряно ${MAX_CRASHES} бортов. Кризис поглотил регион.`;
 
   if (isRecord) { saveBest(finalScore); playSound('land'); } else { playSound('crash'); }
   document.getElementById('goBest').textContent = bestScore;
@@ -1517,7 +1580,7 @@ function updateGame(dtReal) {
         addLog(`КРУШЕНИЕ: ${p.id} (красная зона)`, 'danger');
         playSound('crash');
         if (p === selected) { selected = null; updateSelectedInfo(); }
-        if (state.crashes >= 5) { triggerGameOver(); return; }
+        if (state.crashes >= MAX_CRASHES) { triggerGameOver(); return; }
         continue;
       }
     } else {
@@ -1527,7 +1590,7 @@ function updateGame(dtReal) {
       }
     }
 
-    if (p.fuel <= 0) { p.status = 'crashed'; state.crashes++; addLog(`КРУШЕНИЕ: ${p.id} (топливо)`, 'danger'); playSound('crash'); if (p === selected) { selected = null; updateSelectedInfo(); } if (state.crashes >= 5) { triggerGameOver(); return; } continue; }
+    if (p.fuel <= 0) { p.status = 'crashed'; state.crashes++; addLog(`КРУШЕНИЕ: ${p.id} (топливо)`, 'danger'); playSound('crash'); if (p === selected) { selected = null; updateSelectedInfo(); } if (state.crashes >= MAX_CRASHES) { triggerGameOver(); return; } continue; }
     if (p.t >= 1) { p.status = 'landed'; state.score += 100; addLog(`Посадка: ${p.id}`, 'success'); playSound('land'); if (p === selected) { selected = null; updateSelectedInfo(); } continue; }
   }
   state.planes = state.planes.filter(p => p.status === 'flying');
@@ -1634,7 +1697,7 @@ document.getElementById('goMenu').onclick = () => {
   state = { planes: [], score: 0, crashes: 0 };
   storms = []; noFlyZones = []; time = 0;
   logContentEl.innerHTML = '';
-  updateHUD(); updateSelectedInfo(); updateBestDisplay();
+  updateHUD(); updateSelectedInfo(); updateBestDisplay(); refreshDifficultyUI();
   playSound('click');
 };
 
