@@ -6,35 +6,170 @@
 <title>Global ATC</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body, html { width: 100%; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #020604; color: #e8f7ee; display: flex; flex-direction: column; user-select: none; }
+  body, html { width: 100%; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #020604; color: #e8f7ee; display: flex; flex-direction: column; user-select: none; }
   
   #mapContainer { position: relative; flex-grow: 1; background: #020604; overflow: hidden; transition: filter 0.3s; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
-  /* СТАРТОВЫЙ ЭКРАН */
-  #startScreen { position: absolute; inset: 0; background: rgba(2,6,4,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; text-align: center; backdrop-filter: blur(5px); padding: 20px; }
-  #startScreen h1 { font-size: 4rem; color: #00e676; margin-bottom: 10px; text-shadow: 0 0 30px rgba(0,230,118,0.4); font-weight: 800; letter-spacing: 2px;}
-  #startScreen p { font-size: 1.2rem; color: #8fb8a0; margin-bottom: 24px; max-width: 600px; line-height: 1.6;}
-  .start-hints { display:flex; flex-direction:column; gap:8px; margin-bottom:32px; color:#8fb8a0; font-size:14px; text-align:left; max-width:540px; line-height:1.7; }
-  .start-hints b { color: #00e676; }
-  #startScreen button { font-size: 1.5rem; padding: 16px 60px; border-radius: 8px; background: linear-gradient(135deg, #00e676, #00b248); color: #061020; border: none; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 0 20px rgba(0,230,118,0.3); }
-  #startScreen button:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0,230,118,0.6); }
+  /* ============ СТАРТОВЫЙ ЭКРАН (PRO) ============ */
+  #startScreen {
+    position: absolute; inset: 0; z-index: 200;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(0,230,118,0.12), transparent 60%),
+      radial-gradient(800px 500px at 100% 100%, rgba(0,230,118,0.06), transparent 60%),
+      rgba(2,6,4,0.96);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; backdrop-filter: blur(8px); padding: 24px;
+    overflow-y: auto;
+  }
+  .start-inner {
+    width: 100%; max-width: 980px;
+    display: flex; flex-direction: column; align-items: center;
+    animation: fadeUp 0.7s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-  /* ЭКРАН ПРОИГРЫША */
-  #gameOverScreen { position: absolute; inset: 0; background: rgba(10,2,2,0.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 250; text-align: center; backdrop-filter: blur(6px); padding: 20px; }
-  #gameOverScreen h1 { font-size: 3.5rem; color: #ff1744; margin-bottom: 8px; text-shadow: 0 0 30px rgba(255,23,68,0.5); font-weight: 800; letter-spacing: 2px;}
-  #gameOverScreen .subtitle { font-size: 1.1rem; color: #8fb8a0; margin-bottom: 28px; }
-  .stats-box { background: rgba(4,13,8,0.9); border: 1px solid #1b4b2c; border-radius: 10px; padding: 22px 36px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; min-width: 320px; }
-  .stats-box .row { display: flex; justify-content: space-between; gap: 30px; font-size: 16px; color: #8fb8a0; }
+  .brand {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 6px;
+  }
+  .brand-badge {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: linear-gradient(135deg, #00e676, #00b248);
+    display: grid; place-items: center;
+    box-shadow: 0 0 28px rgba(0,230,118,0.45), inset 0 0 12px rgba(255,255,255,0.25);
+    animation: pulseBadge 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseBadge { 0%,100% { box-shadow: 0 0 24px rgba(0,230,118,0.35); } 50% { box-shadow: 0 0 40px rgba(0,230,118,0.7); } }
+  .brand-badge svg { width: 26px; height: 26px; fill: #061020; }
+
+  #startScreen h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 900; letter-spacing: 3px;
+    background: linear-gradient(180deg, #eafff2 0%, #00e676 55%, #00b248 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 40px rgba(0,230,118,0.25);
+    line-height: 1;
+  }
+  .tagline {
+    font-size: clamp(0.95rem, 1.6vw, 1.15rem); color: #8fb8a0;
+    max-width: 620px; line-height: 1.65; margin: 6px 0 26px;
+  }
+  .tagline b { color: #00e676; font-weight: 700; }
+
+  /* Карточки подсказок */
+  .hints-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px; width: 100%; margin-bottom: 26px;
+    animation: fadeUp 0.8s 0.1s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .hint-card {
+    background: linear-gradient(160deg, rgba(9,28,16,0.9), rgba(4,13,6,0.9));
+    border: 1px solid rgba(27,75,44,0.9);
+    border-radius: 12px; padding: 14px 16px;
+    display: flex; align-items: flex-start; gap: 12px;
+    text-align: left; transition: 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .hint-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(120px 60px at 0% 0%, rgba(0,230,118,0.12), transparent 70%);
+    opacity: 0; transition: 0.25s;
+  }
+  .hint-card:hover { border-color: rgba(0,230,118,0.6); transform: translateY(-2px); }
+  .hint-card:hover::before { opacity: 1; }
+  .hint-icon {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px;
+    background: rgba(0,230,118,0.12); border: 1px solid rgba(0,230,118,0.35);
+    display: grid; place-items: center; font-size: 17px;
+  }
+  .hint-text { display: flex; flex-direction: column; gap: 2px; }
+  .hint-text b { color: #e8f7ee; font-size: 13.5px; font-weight: 700; }
+  .hint-text span { color: #8fb8a0; font-size: 12.5px; line-height: 1.5; }
+
+  /* Панель рекорда и CTA */
+  .start-footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 18px; animation: fadeUp 0.9s 0.2s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .record-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(4,13,8,0.9); border: 1px solid #1b4b2c;
+    border-radius: 999px; padding: 10px 20px;
+    font-size: 13.5px; color: #8fb8a0;
+  }
+  .record-pill b { color: #ffb74d; font-family: monospace; font-size: 16px; }
+  .record-pill .trophy { font-size: 16px; }
+
+  #playBtn {
+    font-size: 1.15rem; padding: 16px 54px; border-radius: 12px;
+    background: linear-gradient(135deg, #00e676, #00b248);
+    color: #061020; border: none; font-weight: 800; letter-spacing: 1px;
+    cursor: pointer; transition: 0.25s;
+    box-shadow: 0 8px 30px rgba(0,230,118,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  #playBtn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 42px rgba(0,230,118,0.55); }
+  #playBtn:active { transform: translateY(0) scale(0.99); }
+  #playBtn svg { width: 18px; height: 18px; fill: #061020; }
+
+  .start-note {
+    margin-top: 18px; font-size: 12px; color: #4f7a60; letter-spacing: 0.5px;
+  }
+
+  /* ============ ЭКРАН ПРОИГРЫША (PRO) ============ */
+  #gameOverScreen {
+    position: absolute; inset: 0; z-index: 250;
+    background:
+      radial-gradient(1000px 500px at 50% 0%, rgba(255,23,68,0.16), transparent 60%),
+      rgba(10,2,2,0.94);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; backdrop-filter: blur(8px); padding: 24px;
+  }
+  .gameover-inner { animation: fadeUp 0.6s cubic-bezier(.2,.8,.2,1) both; display: flex; flex-direction: column; align-items: center; }
+  #gameOverScreen h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 900; letter-spacing: 3px;
+    background: linear-gradient(180deg, #ffe4e8 0%, #ff1744 60%, #b3001b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 40px rgba(255,23,68,0.3); margin-bottom: 6px; line-height: 1;
+  }
+  #gameOverScreen .subtitle { font-size: 1.05rem; color: #a8848c; margin-bottom: 26px; }
+
+  .new-record {
+    color: #ffb74d; font-weight: 800; font-size: 1.1rem; margin-bottom: 18px;
+    display: none; animation: pulseRec 1s infinite alternate;
+    background: rgba(255,183,77,0.1); border: 1px solid rgba(255,183,77,0.5);
+    padding: 8px 22px; border-radius: 999px;
+  }
+  @keyframes pulseRec { from { opacity: 0.65; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+  .stats-box {
+    background: linear-gradient(160deg, rgba(9,28,16,0.95), rgba(4,13,6,0.95));
+    border: 1px solid #1b4b2c; border-radius: 14px;
+    padding: 6px 30px; display: flex; flex-direction: column;
+    margin-bottom: 26px; min-width: 340px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .stats-box .row {
+    display: flex; justify-content: space-between; gap: 30px;
+    font-size: 15px; color: #8fb8a0; padding: 12px 0;
+    border-bottom: 1px solid rgba(27,75,44,0.5);
+  }
+  .stats-box .row:last-child { border-bottom: none; }
   .stats-box .row b { color: #00e676; font-family: monospace; font-size: 18px; }
   .stats-box .row.best b { color: #ffb74d; }
   .stats-box .row.record b { color: #ffb74d; }
-  .new-record { color: #ffb74d; font-weight: 800; font-size: 1.2rem; margin-bottom: 20px; display: none; animation: pulseRec 1s infinite alternate; }
-  @keyframes pulseRec { from { opacity: 0.6; } to { opacity: 1; } }
+
   .game-over-buttons { display: flex; gap: 14px; }
-  .game-over-buttons button { font-size: 1.1rem; padding: 14px 40px; border-radius: 8px; background: #155a2a; color: #e8f7ee; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; }
-  .game-over-buttons button.primary { background: linear-gradient(135deg, #00e676, #00b248); color: #061020; }
-  .game-over-buttons button:hover { transform: scale(1.05); }
+  .game-over-buttons button {
+    font-size: 1rem; padding: 14px 38px; border-radius: 10px;
+    background: #12291c; color: #e8f7ee; border: 1px solid #1b4b2c;
+    font-weight: 700; cursor: pointer; transition: 0.2s;
+  }
+  .game-over-buttons button.primary {
+    background: linear-gradient(135deg, #00e676, #00b248); color: #061020; border: none;
+    box-shadow: 0 8px 26px rgba(0,230,118,0.35);
+  }
+  .game-over-buttons button:hover { transform: translateY(-2px); }
+  .game-over-buttons button.primary:hover { box-shadow: 0 12px 36px rgba(0,230,118,0.55); }
 
   /* HUD */
   .hud { position: absolute; top: 16px; left: 16px; display: flex; gap: 16px; background: rgba(4,13,8,0.85); padding: 10px 18px; border-radius: 8px; border: 1px solid #1b4b2c; font-size: 14px; pointer-events: none; }
@@ -114,23 +249,73 @@
   .setting-row label { font-size: 14px; color: #8fb8a0; display: flex; justify-content: space-between; }
   .setting-row input[type="range"] { width: 100%; cursor: pointer; accent-color: #00e676; }
   .modal-content button { margin-top: 10px; }
+
+  /* Скроллбар для стартового экрана на маленьких высотах */
+  #startScreen::-webkit-scrollbar { width: 6px; }
+  #startScreen::-webkit-scrollbar-thumb { background: #1b4b2c; border-radius: 3px; }
+
+  @media (max-height: 720px) {
+    #startScreen h1 { font-size: clamp(2rem, 5vw, 3rem); }
+    .tagline { margin-bottom: 18px; }
+    .hints-grid { gap: 8px; margin-bottom: 18px; }
+    .hint-card { padding: 10px 12px; }
+  }
 </style>
 </head>
 <body>
 
 <div id="startScreen">
-  <h1>GLOBAL ATC</h1>
-  <p>Вы — главный диспетчер. На вашем радаре десятки бортов, но погода портится с каждой минутой. Успевайте менять курсы, обходить смерчи и сажать самолеты, пока кризис не поглотил все.</p>
-  <div class="start-hints">
-    <div>🖱 <b>Клик по самолёту</b> — выбрать борт и задать новый аэропорт назначения.</div>
-    <div>⚡ <b>Скорость</b> — медл./норм./быстр. Быстрее = больше расход топлива.</div>
-    <div>🌪 <b>Красные зоны</b> — смерчи и ураганы. Борт в зоне гибнет через 3 секунды — успейте увести!</div>
-    <div>🌧 <b>Жёлтые зоны</b> — непогода: дополнительный расход топлива, но не смертельно.</div>
-    <div>⛽ <b>Топливо</b> — следите за шкалой, иначе борт упадёт.</div>
-    <div>🎯 Цель: продержаться как можно дольше, потеряв не более 5 бортов.</div>
-    <div>🏆 <b>Личный рекорд:</b> <span id="startBest">0</span> спасённых бортов</div>
+  <div class="start-inner">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+      </div>
+      <h1>GLOBAL ATC</h1>
+    </div>
+    <p class="tagline">
+      Вы — <b>главный диспетчер</b>. На радаре десятки бортов, а погода портится с каждой минутой.
+      Успевайте менять курсы, обходить смерчи и сажать самолёты, пока кризис не поглотил регион.
+    </p>
+
+    <div class="hints-grid">
+      <div class="hint-card">
+        <div class="hint-icon">🖱</div>
+        <div class="hint-text"><b>Клик по самолёту</b><span>Выберите борт и задайте новый аэропорт назначения.</span></div>
+      </div>
+      <div class="hint-card">
+        <div class="hint-icon">⚡</div>
+        <div class="hint-text"><b>Скорость</b><span>Медл. / Норм. / Быстр. Быстрее — больше расход топлива.</span></div>
+      </div>
+      <div class="hint-card">
+        <div class="hint-icon">🌪</div>
+        <div class="hint-text"><b>Красные зоны</b><span>Смерчи и ураганы. Борт гибнет через 3 секунды — успейте увести!</span></div>
+      </div>
+      <div class="hint-card">
+        <div class="hint-icon">🌧</div>
+        <div class="hint-text"><b>Жёлтые зоны</b><span>Непогода: дополнительный расход топлива, но не смертельно.</span></div>
+      </div>
+      <div class="hint-card">
+        <div class="hint-icon">⛽</div>
+        <div class="hint-text"><b>Топливо</b><span>Следите за шкалой — иначе борт упадёт.</span></div>
+      </div>
+      <div class="hint-card">
+        <div class="hint-icon">🎯</div>
+        <div class="hint-text"><b>Цель</b><span>Продержаться как можно дольше, потеряв не более 5 бортов.</span></div>
+      </div>
+    </div>
+
+    <div class="start-footer">
+      <div class="record-pill">
+        <span class="trophy">🏆</span>
+        <span>Личный рекорд: <b id="startBest">0</b> спасённых бортов</span>
+      </div>
+      <button id="playBtn">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        НАЧАТЬ СМЕНУ
+      </button>
+    </div>
+    <div class="start-note">Смена длится до 5 потерь бортов · Прогресс сохраняется локально</div>
   </div>
-  <button id="playBtn">НАЧАТЬ СМЕНУ</button>
 </div>
 
 <div id="mapContainer">
@@ -161,17 +346,19 @@
 
   <!-- ЭКРАН ПРОИГРЫША -->
   <div id="gameOverScreen">
-    <h1>СМЕНА ПРОВАЛЕНА</h1>
-    <div class="subtitle">Потеряно 5 бортов. Кризис поглотил регион.</div>
-    <div class="new-record" id="newRecord">🏆 НОВЫЙ РЕКОРД!</div>
-    <div class="stats-box">
-      <div class="row"><span>Спасено бортов:</span><b id="goScore">0</b></div>
-      <div class="row"><span>Время смены:</span><b id="goTime">00:00</b></div>
-      <div class="row record"><span>Личный рекорд:</span><b id="goBest">0</b></div>
-    </div>
-    <div class="game-over-buttons">
-      <button id="goRestart" class="primary">↻ Заново</button>
-      <button id="goMenu">В меню</button>
+    <div class="gameover-inner">
+      <h1>СМЕНА ПРОВАЛЕНА</h1>
+      <div class="subtitle">Потеряно 5 бортов. Кризис поглотил регион.</div>
+      <div class="new-record" id="newRecord">🏆 НОВЫЙ РЕКОРД!</div>
+      <div class="stats-box">
+        <div class="row"><span>Спасено бортов:</span><b id="goScore">0</b></div>
+        <div class="row"><span>Время смены:</span><b id="goTime">00:00</b></div>
+        <div class="row record"><span>Личный рекорд:</span><b id="goBest">0</b></div>
+      </div>
+      <div class="game-over-buttons">
+        <button id="goRestart" class="primary">↻ Заново</button>
+        <button id="goMenu">В меню</button>
+      </div>
     </div>
   </div>
 </div>
