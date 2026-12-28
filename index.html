@@ -11,7 +11,7 @@
   #mapContainer { position: relative; flex-grow: 1; background: #020604; overflow: hidden; transition: filter 0.3s; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
-  /* ============ СТАРТОВЫЙ ЭКРАН (ДИСПЕТЧЕРСКИЙ ПУЛЬТ) ============ */
+  /* ============ СТАРТОВЫЙ ЭКРАН ============ */
   #startScreen {
     position: absolute; inset: 0; z-index: 200;
     background:
@@ -79,7 +79,7 @@
     background: linear-gradient(90deg, transparent, #1b4b2c 20%, #1b4b2c 80%, transparent);
   }
 
-  .console-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 0; padding: 0; }
+  .console-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 0; padding: 0; }
   @media (max-width: 820px) { .console-grid { grid-template-columns: 1fr; } }
 
   .panel { padding: 20px 24px; border-right: 1px solid #1b4b2c; }
@@ -112,7 +112,7 @@
   .brief-row.warn .tag { background: rgba(255,183,77,0.12); border-color: rgba(255,183,77,0.4); color: #ffb74d; }
   .brief-row b { color: #e8f7ee; font-weight: 700; }
 
-  .status-block { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .status-block { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
   .status-line {
     display: flex; justify-content: space-between; align-items: center;
     font-family: 'JetBrains Mono', monospace; font-size: 12px;
@@ -125,12 +125,58 @@
 
   .record-box {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 14px; margin-bottom: 20px;
+    padding: 12px 14px; margin-bottom: 18px;
     background: linear-gradient(90deg, rgba(255,183,77,0.08), transparent);
     border: 1px solid rgba(255,183,77,0.35); border-radius: 4px;
   }
   .record-box .label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: #ffb74d; text-transform: uppercase; }
   .record-box .value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800; color: #ffb74d; text-shadow: 0 0 14px rgba(255,183,77,0.4); }
+
+  /* ============ ВЫБОР АВИАКОМПАНИИ ============ */
+  .airline-picker { margin-bottom: 18px; }
+  .airline-picker-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    color: #4f7a60; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .airline-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .airline-chip {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 8px 4px; border-radius: 4px; cursor: pointer;
+    background: rgba(0,0,0,0.35); border: 1px solid #1b4b2c;
+    transition: 0.18s; font-family: 'JetBrains Mono', monospace;
+  }
+  .airline-chip:hover { border-color: var(--accent, #00e676); transform: translateY(-1px); }
+  .airline-chip.active { border-color: var(--accent, #00e676); background: rgba(0,0,0,0.55); box-shadow: 0 0 14px -2px var(--accent, #00e676); }
+  .airline-chip .swatch {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15);
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 800; color: #fff;
+    background: var(--accent, #00e676);
+  }
+  .airline-chip .code {
+    font-size: 10px; font-weight: 700; color: #8fb8a0; letter-spacing: 1px;
+  }
+  .airline-chip.active .code { color: var(--accent, #00e676); }
+  .airline-chip .name {
+    font-size: 9px; color: #4f7a60; text-align: center; line-height: 1.2;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* Превью самолёта в цветах авиакомпании */
+  .airline-preview {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; margin-bottom: 18px;
+    background: rgba(0,0,0,0.35); border: 1px solid #1b4b2c; border-radius: 4px;
+  }
+  .airline-preview canvas { width: 90px; height: 90px; flex-shrink: 0; }
+  .airline-preview .preview-info {
+    display: flex; flex-direction: column; gap: 3px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .airline-preview .preview-info .p-name { font-size: 13px; font-weight: 700; color: #e8f7ee; }
+  .airline-preview .preview-info .p-code { font-size: 11px; color: #00e676; letter-spacing: 1px; }
+  .airline-preview .preview-info .p-note { font-size: 10px; color: #4f7a60; }
 
   #playBtn {
     width: 100%; padding: 16px; border-radius: 4px; cursor: pointer;
@@ -544,6 +590,21 @@
           <div class="status-line"><span>КРАСНЫХ ЗОН</span><b class="red">MAX 6</b></div>
         </div>
 
+        <!-- ВЫБОР АВИАКОМПАНИИ -->
+        <div class="airline-picker">
+          <div class="airline-picker-title">// Авиакомпания //</div>
+          <div class="airline-chips" id="airlineChips"></div>
+        </div>
+
+        <div class="airline-preview">
+          <canvas id="airlinePreview" width="180" height="180"></canvas>
+          <div class="preview-info">
+            <div class="p-name" id="previewName">Аэрофлот</div>
+            <div class="p-code" id="previewCode">SU · RUSSIA</div>
+            <div class="p-note">Все борта смены — в ливрее выбранной компании</div>
+          </div>
+        </div>
+
         <div class="record-box">
           <div>
             <div class="label">Личный рекорд</div>
@@ -933,6 +994,154 @@ function playSound(type) {
   }
 }
 
+// ============ АВИАКОМПАНИИ ============
+const AIRLINES = [
+  { name: 'Аэрофлот',       code: 'SU', accent: '#00e676', note: 'RUSSIA' },
+  { name: 'Emirates',       code: 'EK', accent: '#ff5252', note: 'UAE' },
+  { name: 'Lufthansa',      code: 'LH', accent: '#ffd54f', note: 'GERMANY' },
+  { name: 'British Airways',code: 'BA', accent: '#42a5f5', note: 'UK' },
+  { name: 'Air France',     code: 'AF', accent: '#7986cb', note: 'FRANCE' },
+  { name: 'Delta',          code: 'DL', accent: '#ff7043', note: 'USA' },
+  { name: 'Qatar Airways',  code: 'QR', accent: '#ab47bc', note: 'QATAR' },
+  { name: 'Singapore',      code: 'SQ', accent: '#26c6da', note: 'SINGAPORE' }
+];
+
+const AIRLINE_KEY = 'globalATC_airline';
+let selectedAirline = AIRLINES[0];
+try {
+  const saved = localStorage.getItem(AIRLINE_KEY);
+  if (saved) {
+    const found = AIRLINES.find(a => a.code === saved);
+    if (found) selectedAirline = found;
+  }
+} catch(e) {}
+
+const airlineChipsEl = document.getElementById('airlineChips');
+const airlinePreviewCanvas = document.getElementById('airlinePreview');
+const airlinePreviewCtx = airlinePreviewCanvas.getContext('2d');
+
+function buildAirlineChips() {
+  airlineChipsEl.innerHTML = '';
+  AIRLINES.forEach(al => {
+    const chip = document.createElement('div');
+    chip.className = 'airline-chip' + (al.code === selectedAirline.code ? ' active' : '');
+    chip.style.setProperty('--accent', al.accent);
+    chip.innerHTML = `
+      <div class="swatch" style="background:${al.accent}">${al.code}</div>
+      <div class="code">${al.code}</div>
+      <div class="name">${al.name}</div>
+    `;
+    chip.onclick = () => {
+      selectedAirline = al;
+      try { localStorage.setItem(AIRLINE_KEY, al.code); } catch(e) {}
+      buildAirlineChips();
+      updateAirlinePreview();
+      playSound('click');
+    };
+    airlineChipsEl.appendChild(chip);
+  });
+}
+
+function updateAirlinePreview() {
+  document.getElementById('previewName').textContent = selectedAirline.name;
+  document.getElementById('previewCode').textContent = `${selectedAirline.code} · ${selectedAirline.note}`;
+  drawPlanePreview(airlinePreviewCtx, airlinePreviewCanvas.width / 2, airlinePreviewCanvas.height / 2, 1.5, selectedAirline.accent, -45, 0);
+}
+
+// ============ ОТРИСОВКА САМОЛЁТА (ПРЕВЬЮ) ============
+function drawPlanePreview(c, cx, cy, scale, color, angleDeg = 0, alpha = 1) {
+  c.save();
+  c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+  c.translate(cx, cy);
+  c.rotate(angleDeg * Math.PI / 180);
+  c.scale(scale, scale);
+  c.globalAlpha = alpha;
+
+  // Фюзеляж
+  c.fillStyle = color;
+  c.shadowColor = color;
+  c.shadowBlur = 14;
+  c.beginPath();
+  c.moveTo(22, 0);
+  c.quadraticCurveTo(20, -4, 14, -5);
+  c.lineTo(6, -5);
+  c.lineTo(-16, -3.5);
+  c.lineTo(-22, -2);
+  c.lineTo(-24, 0);
+  c.lineTo(-22, 2);
+  c.lineTo(-16, 3.5);
+  c.lineTo(6, 5);
+  c.lineTo(14, 5);
+  c.quadraticCurveTo(20, 4, 22, 0);
+  c.closePath();
+  c.fill();
+
+  // Кабина
+  c.fillStyle = 'rgba(255,255,255,0.85)';
+  c.shadowBlur = 0;
+  c.beginPath();
+  c.moveTo(18, -1.5);
+  c.lineTo(14, -3);
+  c.lineTo(14, 3);
+  c.lineTo(18, 1.5);
+  c.closePath();
+  c.fill();
+
+  // Крылья (стреловидные)
+  c.fillStyle = color;
+  c.shadowColor = color;
+  c.shadowBlur = 10;
+  c.beginPath();
+  c.moveTo(4, -4);
+  c.lineTo(-10, -18);
+  c.lineTo(-14, -18);
+  c.lineTo(-8, -4);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.moveTo(4, 4);
+  c.lineTo(-10, 18);
+  c.lineTo(-14, 18);
+  c.lineTo(-8, 4);
+  c.closePath();
+  c.fill();
+
+  // Двигатели
+  c.fillStyle = 'rgba(0,0,0,0.55)';
+  c.shadowBlur = 0;
+  c.beginPath(); c.ellipse(-2, -10, 3.5, 2, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(-2, 10, 3.5, 2, 0, 0, Math.PI * 2); c.fill();
+
+  // Хвост
+  c.fillStyle = color;
+  c.shadowColor = color;
+  c.shadowBlur = 8;
+  c.beginPath();
+  c.moveTo(-18, -2);
+  c.lineTo(-24, -10);
+  c.lineTo(-26, -10);
+  c.lineTo(-22, 0);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.moveTo(-18, 2);
+  c.lineTo(-24, 10);
+  c.lineTo(-26, 10);
+  c.lineTo(-22, 0);
+  c.closePath();
+  c.fill();
+  // Вертикальный стабилизатор
+  c.beginPath();
+  c.moveTo(-20, 0);
+  c.lineTo(-26, 0);
+  c.lineTo(-24, -6);
+  c.lineTo(-20, -4);
+  c.closePath();
+  c.fill();
+
+  c.restore();
+}
+
 // ============ ОБУЧЕНИЕ ============
 const TUT_TOTAL = 7;
 let tutSlide = 0;
@@ -1044,12 +1253,6 @@ AIRPORTS.forEach(ap => {
 
 const DISASTERS = ['СМЕРЧ!', 'ТОРНАДО!', 'УРАГАН!'];
 const WEATHER_ZONES = ['ГРОЗА', 'ТУРБУЛЕНТНОСТЬ', 'ЛИВЕНЬ'];
-const AIRLINES = [
-  { name: 'Аэрофлот', code: 'SU' }, { name: 'Emirates', code: 'EK' },
-  { name: 'Lufthansa', code: 'LH' }, { name: 'British Airways', code: 'BA' },
-  { name: 'Air France', code: 'AF' }, { name: 'Delta', code: 'DL' },
-  { name: 'Qatar Airways', code: 'QR' }, { name: 'Singapore', code: 'SQ' }
-];
 
 let state = { planes: [], score: 0, crashes: 0 };
 let paused = false, selected = null, gameOver = false, gameStarted = false;
@@ -1057,7 +1260,7 @@ let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, storm
 
 const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
 const DANGER_TIME = 3;
-const MAX_NFZ = 6;            // сбалансировано: 6 красных зон одновременно
+const MAX_NFZ = 6;
 
 const BEST_KEY = 'globalATC_best';
 let bestScore = 0;
@@ -1086,7 +1289,6 @@ function addLog(text, type = '') {
   logContentEl.scrollTop = logContentEl.scrollHeight;
 }
 
-// ============ ПРОВЕРКА КРАСНЫХ ЗОН ============
 function isInDangerZone(x, y, margin = 0) {
   for (const nfz of noFlyZones) {
     if (Math.hypot(x - nfz.x, y - nfz.y) < nfz.radius + margin) return true;
@@ -1094,21 +1296,22 @@ function isInDangerZone(x, y, margin = 0) {
   return false;
 }
 
+// Создание борта — все борта в цветах выбранной авиакомпании
 function makeFlight(origin, dest) {
-  const airline = AIRLINES[Math.floor(Math.random() * AIRLINES.length)];
+  const airline = selectedAirline;
   const flightId = `${airline.code}-${Math.floor(100 + Math.random() * 900)}`;
   addLog(`Взлетел ${flightId} (${origin.code} → ${dest.code})`, 'success');
   playSound('land');
   
   return { 
-    id: flightId, airline: airline.name, origin, dest, 
+    id: flightId, airline: airline.name, airlineCode: airline.code, airlineAccent: airline.accent,
+    origin, dest, 
     x: origin.x, y: origin.y, startX: origin.x, startY: origin.y, t: 0,
     speed: SPEED_NORMAL, mode: 'normal', status: 'flying', fuel: 100, angle: 0,
     inDanger: false, dangerTimer: 0
   };
 }
 
-// Спавн борта: аэропорт отправления выбирается вне красных зон (с запасом 30)
 function spawnRandomFlight() {
   const safeAirports = AIRPORTS.filter(ap => !isInDangerZone(ap.x, ap.y, 30));
   const pool = safeAirports.length > 0 ? safeAirports : AIRPORTS;
@@ -1118,7 +1321,6 @@ function spawnRandomFlight() {
   return makeFlight(o, d);
 }
 
-// Спавн красной зоны: не создаём прямо на летящих бортах
 function spawnNFZ() {
   let attempts = 0;
   let x, y;
@@ -1131,7 +1333,7 @@ function spawnNFZ() {
   noFlyZones.push({
     x, y,
     radius: 75 + Math.random() * 65,
-    life: 20,   // сбалансированное время жизни
+    life: 20,
     name: DISASTERS[Math.floor(Math.random() * DISASTERS.length)]
   });
 }
@@ -1179,6 +1381,99 @@ function triggerGameOver() {
   updateBestDisplay();
 
   document.getElementById('gameOverScreen').style.display = 'flex';
+}
+
+// ============ ОТРИСОВКА НА РАДАРЕ ============
+function drawPlaneOnRadar(c, px, py, angleDeg, color, scale, isSelected, inDanger) {
+  c.save();
+  c.translate(px, py);
+  c.rotate(angleDeg * Math.PI / 180);
+  c.scale(scale, scale);
+
+  // Ореол
+  c.shadowColor = color;
+  c.shadowBlur = 15;
+
+  // Фюзеляж
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(22, 0);
+  c.quadraticCurveTo(20, -4, 14, -5);
+  c.lineTo(6, -5);
+  c.lineTo(-16, -3.5);
+  c.lineTo(-22, -2);
+  c.lineTo(-24, 0);
+  c.lineTo(-22, 2);
+  c.lineTo(-16, 3.5);
+  c.lineTo(6, 5);
+  c.lineTo(14, 5);
+  c.quadraticCurveTo(20, 4, 22, 0);
+  c.closePath();
+  c.fill();
+
+  // Кабина
+  c.fillStyle = 'rgba(255,255,255,0.85)';
+  c.shadowBlur = 0;
+  c.beginPath();
+  c.moveTo(18, -1.5);
+  c.lineTo(14, -3);
+  c.lineTo(14, 3);
+  c.lineTo(18, 1.5);
+  c.closePath();
+  c.fill();
+
+  // Крылья
+  c.fillStyle = color;
+  c.shadowColor = color;
+  c.shadowBlur = 10;
+  c.beginPath();
+  c.moveTo(4, -4);
+  c.lineTo(-10, -18);
+  c.lineTo(-14, -18);
+  c.lineTo(-8, -4);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.moveTo(4, 4);
+  c.lineTo(-10, 18);
+  c.lineTo(-14, 18);
+  c.lineTo(-8, 4);
+  c.closePath();
+  c.fill();
+
+  // Двигатели
+  c.fillStyle = 'rgba(0,0,0,0.55)';
+  c.shadowBlur = 0;
+  c.beginPath(); c.ellipse(-2, -10, 3.5, 2, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(-2, 10, 3.5, 2, 0, 0, Math.PI * 2); c.fill();
+
+  // Хвост
+  c.fillStyle = color;
+  c.shadowColor = color;
+  c.shadowBlur = 8;
+  c.beginPath();
+  c.moveTo(-18, -2);
+  c.lineTo(-24, -10);
+  c.lineTo(-26, -10);
+  c.lineTo(-22, 0);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.moveTo(-18, 2);
+  c.lineTo(-24, 10);
+  c.lineTo(-26, 10);
+  c.lineTo(-22, 0);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.moveTo(-20, 0);
+  c.lineTo(-26, 0);
+  c.lineTo(-24, -6);
+  c.lineTo(-20, -4);
+  c.closePath();
+  c.fill();
+
+  c.restore();
 }
 
 function draw() {
@@ -1234,7 +1529,7 @@ function draw() {
 
   for (const p of activePlanes) {
     const isSelected = selected === p;
-    let color = isSelected ? '#00e676' : '#ff8a65';
+    let color = isSelected ? '#00e676' : (p.airlineAccent || '#ff8a65');
     if (p.fuel < 30) color = '#ff5252';
     if (p.inDanger) color = '#ff1744';
 
@@ -1243,21 +1538,16 @@ function draw() {
     if (p.inDanger) {
       const pulse = 1 + Math.sin(Date.now() / 150) * 0.3;
       ctx.strokeStyle = 'rgba(255,82,82,0.9)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(px, py, 22 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 24 * pulse, 0, Math.PI * 2); ctx.stroke();
     }
 
-    ctx.save(); ctx.translate(px, py); ctx.rotate(p.angle * Math.PI / 180);
-    ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 15;
-    ctx.beginPath();
-    ctx.moveTo(16, 0); ctx.quadraticCurveTo(10, -3, 4, -3.5); ctx.lineTo(-2, -15); ctx.lineTo(-6, -15); ctx.lineTo(-6, -3.5); 
-    ctx.lineTo(-12, -2); ctx.lineTo(-15, -6); ctx.lineTo(-17, -6); ctx.lineTo(-15, 0); ctx.lineTo(-17, 6); ctx.lineTo(-15, 6); 
-    ctx.lineTo(-12, 2); ctx.lineTo(-6, 3.5); ctx.lineTo(-6, 15); ctx.lineTo(-2, 15); ctx.lineTo(4, 3.5); ctx.quadraticCurveTo(10, 3, 16, 0); 
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'; ctx.shadowBlur = 0; 
-    ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -1.5); ctx.lineTo(5, 1.5); ctx.closePath(); ctx.fill();
-    ctx.restore();
+    drawPlaneOnRadar(ctx, px, py, p.angle, color, 0.85, isSelected, p.inDanger);
 
-    if (isSelected) { ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.fillText(p.id, px, py - 26); }
+    if (isSelected) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 13px system-ui';
+      ctx.fillText(p.id, px, py - 28);
+    }
   }
 }
 
@@ -1285,14 +1575,12 @@ function updateGame(dtReal) {
     addLog(`Метеосводка: непогода`, 'warning');
     playSound('alert');
   }
-  // Средний темп спавна красных зон: интервал 8 сек, лимит MAX_NFZ = 6
   if (nfzTimer > 8 && noFlyZones.length < MAX_NFZ) {
     nfzTimer = 0;
     spawnNFZ();
     addLog(`ВНИМАНИЕ! Обнаружена катастрофа!`, 'danger');
     playSound('alert');
   }
-  // Средний фоновый спавн
   if (Math.random() < 0.028 && noFlyZones.length < MAX_NFZ) {
     spawnNFZ();
   }
@@ -1403,7 +1691,6 @@ function updateSelectedInfo() {
   document.querySelectorAll('.speed-btns button').forEach(b => b.classList.toggle('active', b.dataset.speed === selected.mode));
 }
 
-// Меню аэропортов: блокируем аэропорты в красных зонах
 function showAirportMenu(plane, mx, my) {
   airportMenuEl.innerHTML = '';
   AIRPORTS.forEach(ap => {
@@ -1445,7 +1732,7 @@ canvas.addEventListener('click', (e) => {
   const scaleX = W / BASE_W, scaleY = H / BASE_H;
   let clicked = null;
   state.planes.filter(p => p.status === 'flying').forEach(p => { 
-    if (Math.hypot(mx - (p.x * scaleX + mapShiftX), my - (p.y * scaleY + mapShiftY)) < 30) clicked = p; 
+    if (Math.hypot(mx - (p.x * scaleX + mapShiftX), my - (p.y * scaleY + mapShiftY)) < 32) clicked = p; 
   });
   if (clicked) { selected = clicked; updateSelectedInfo(); showAirportMenu(clicked, mx, my); playSound('click'); }
   else { selected = null; airportMenuEl.style.display = 'none'; updateSelectedInfo(); }
@@ -1484,6 +1771,10 @@ function loop(ts) {
   if (!last) last = ts; const dt = Math.min((ts - last) / 1000, 0.1); last = ts;
   updateGame(dt); draw(); requestAnimationFrame(loop);
 }
+
+// Инициализация
+buildAirlineChips();
+updateAirlinePreview();
 
 gameStarted = false;
 resizeCanvas();
