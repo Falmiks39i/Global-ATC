@@ -132,51 +132,6 @@
   .record-box .label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: #ffb74d; text-transform: uppercase; }
   .record-box .value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800; color: #ffb74d; text-shadow: 0 0 14px rgba(255,183,77,0.4); }
 
-  /* ============ ВЫБОР АВИАКОМПАНИИ ============ */
-  .airline-picker { margin-bottom: 16px; }
-  .airline-picker-title {
-    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px;
-    color: #4f7a60; text-transform: uppercase; margin-bottom: 8px;
-  }
-  .airline-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .airline-chip {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    padding: 8px 4px; border-radius: 4px; cursor: pointer;
-    background: rgba(0,0,0,0.35); border: 1px solid #1b4b2c;
-    transition: 0.18s; font-family: 'JetBrains Mono', monospace;
-  }
-  .airline-chip:hover { border-color: var(--accent, #00e676); transform: translateY(-1px); }
-  .airline-chip.active { border-color: var(--accent, #00e676); background: rgba(0,0,0,0.55); box-shadow: 0 0 14px -2px var(--accent, #00e676); }
-  .airline-chip .swatch {
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.15);
-    display: grid; place-items: center;
-    font-size: 10px; font-weight: 800; color: #fff;
-    background: var(--accent, #00e676);
-  }
-  .airline-chip .code {
-    font-size: 10px; font-weight: 700; color: #8fb8a0; letter-spacing: 1px;
-  }
-  .airline-chip.active .code { color: var(--accent, #00e676); }
-  .airline-chip .name {
-    font-size: 9px; color: #4f7a60; text-align: center; line-height: 1.2;
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-
-  .airline-preview {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px; margin-bottom: 16px;
-    background: rgba(0,0,0,0.35); border: 1px solid #1b4b2c; border-radius: 4px;
-  }
-  .airline-preview canvas { width: 100px; height: 100px; flex-shrink: 0; }
-  .airline-preview .preview-info {
-    display: flex; flex-direction: column; gap: 3px;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .airline-preview .preview-info .p-name { font-size: 13px; font-weight: 700; color: #e8f7ee; }
-  .airline-preview .preview-info .p-code { font-size: 11px; color: #00e676; letter-spacing: 1px; }
-  .airline-preview .preview-info .p-note { font-size: 10px; color: #4f7a60; }
-
   #playBtn {
     width: 100%; padding: 16px; border-radius: 4px; cursor: pointer;
     font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 800;
@@ -589,20 +544,6 @@
           <div class="status-line"><span>КРАСНЫХ ЗОН</span><b class="red">MAX 6</b></div>
         </div>
 
-        <div class="airline-picker">
-          <div class="airline-picker-title">// Авиакомпания //</div>
-          <div class="airline-chips" id="airlineChips"></div>
-        </div>
-
-        <div class="airline-preview">
-          <canvas id="airlinePreview" width="200" height="200"></canvas>
-          <div class="preview-info">
-            <div class="p-name" id="previewName">Аэрофлот</div>
-            <div class="p-code" id="previewCode">SU · RUSSIA</div>
-            <div class="p-note">Все борта смены — в ливрее выбранной компании</div>
-          </div>
-        </div>
-
         <div class="record-box">
           <div>
             <div class="label">Личный рекорд</div>
@@ -992,141 +933,92 @@ function playSound(type) {
   }
 }
 
-// ============ АВИАКОМПАНИИ ============
+// ============ АВИАКОМПАНИИ (случайное присвоение) ============
 const AIRLINES = [
-  { name: 'Аэрофлот',       code: 'SU', accent: '#00e676', note: 'RUSSIA' },
-  { name: 'Emirates',       code: 'EK', accent: '#ff5252', note: 'UAE' },
-  { name: 'Lufthansa',      code: 'LH', accent: '#ffd54f', note: 'GERMANY' },
-  { name: 'British Airways',code: 'BA', accent: '#42a5f5', note: 'UK' },
-  { name: 'Air France',     code: 'AF', accent: '#7986cb', note: 'FRANCE' },
-  { name: 'Delta',          code: 'DL', accent: '#ff7043', note: 'USA' },
-  { name: 'Qatar Airways',  code: 'QR', accent: '#ab47bc', note: 'QATAR' },
-  { name: 'Singapore',      code: 'SQ', accent: '#26c6da', note: 'SINGAPORE' }
+  { name: 'Аэрофлот',       code: 'SU', accent: '#00e676' },
+  { name: 'Emirates',       code: 'EK', accent: '#ff5252' },
+  { name: 'Lufthansa',      code: 'LH', accent: '#ffd54f' },
+  { name: 'British Airways',code: 'BA', accent: '#42a5f5' },
+  { name: 'Air France',     code: 'AF', accent: '#7986cb' },
+  { name: 'Delta',          code: 'DL', accent: '#ff7043' },
+  { name: 'Qatar Airways',  code: 'QR', accent: '#ab47bc' },
+  { name: 'Singapore',      code: 'SQ', accent: '#26c6da' }
 ];
 
-const AIRLINE_KEY = 'globalATC_airline';
-let selectedAirline = AIRLINES[0];
-try {
-  const saved = localStorage.getItem(AIRLINE_KEY);
-  if (saved) {
-    const found = AIRLINES.find(a => a.code === saved);
-    if (found) selectedAirline = found;
-  }
-} catch(e) {}
-
-const airlineChipsEl = document.getElementById('airlineChips');
-const airlinePreviewCanvas = document.getElementById('airlinePreview');
-const airlinePreviewCtx = airlinePreviewCanvas.getContext('2d');
-
-function buildAirlineChips() {
-  airlineChipsEl.innerHTML = '';
-  AIRLINES.forEach(al => {
-    const chip = document.createElement('div');
-    chip.className = 'airline-chip' + (al.code === selectedAirline.code ? ' active' : '');
-    chip.style.setProperty('--accent', al.accent);
-    chip.innerHTML = `
-      <div class="swatch" style="background:${al.accent}">${al.code}</div>
-      <div class="code">${al.code}</div>
-      <div class="name">${al.name}</div>
-    `;
-    chip.onclick = () => {
-      selectedAirline = al;
-      try { localStorage.setItem(AIRLINE_KEY, al.code); } catch(e) {}
-      buildAirlineChips();
-      updateAirlinePreview();
-      playSound('click');
-    };
-    airlineChipsEl.appendChild(chip);
-  });
-}
-
-function updateAirlinePreview() {
-  document.getElementById('previewName').textContent = selectedAirline.name;
-  document.getElementById('previewCode').textContent = `${selectedAirline.code} · ${selectedAirline.note}`;
-  drawPlanePreview(airlinePreviewCtx, airlinePreviewCanvas.width / 2, airlinePreviewCanvas.height / 2, 1.5, selectedAirline.accent, -45, 0);
-}
-
-// ============ МОДЕЛЬ САМОЛЁТА (как на референсе) ============
-// Рисуем самолёт в локальных координатах: нос смотрит вправо (+X), размах крыльев по Y.
-// Длина фюзеляжа ~ 56 условных единиц (от -30 до +26), размах ~ 76 (от -38 до +38).
+// ============ МОДЕЛЬ САМОЛЁТА (крылья уменьшены) ============
 function drawPlaneShape(c, color) {
-  // Основной цвет — цвет авиакомпании; тёмные/светлые вставки для объёма
   const main = color;
   const dark = 'rgba(0,0,0,0.35)';
   const light = 'rgba(255,255,255,0.18)';
 
-  // ---------- КРЫЛЬЯ (стреловидные, с законцовками) ----------
-  // Верхнее (левое по ходу) крыло
+  // ---------- КРЫЛЬЯ (уменьшенный размах: ±22 вместо ±34) ----------
   c.fillStyle = main;
   c.shadowColor = main;
   c.shadowBlur = 12;
+  // Верхнее крыло
   c.beginPath();
-  c.moveTo(8, -4);          // корень у фюзеляжа
-  c.lineTo(-14, -34);       // передняя кромка к законцовке
-  c.lineTo(-20, -34);       // законцовка
-  c.lineTo(-6, -5);         // задняя кромка к фюзеляжу
+  c.moveTo(8, -4);
+  c.lineTo(-8, -21);
+  c.lineTo(-13, -21);
+  c.lineTo(-6, -5);
   c.closePath();
   c.fill();
   // Нижнее крыло
   c.beginPath();
   c.moveTo(8, 4);
-  c.lineTo(-14, 34);
-  c.lineTo(-20, 34);
+  c.lineTo(-8, 21);
+  c.lineTo(-13, 21);
   c.lineTo(-6, 5);
   c.closePath();
   c.fill();
 
-  // Тёмная окантовка задней кромки крыльев
+  // Тёмная окантовка задней кромки
   c.shadowBlur = 0;
   c.fillStyle = dark;
   c.beginPath();
-  c.moveTo(-6, -5); c.lineTo(-20, -34); c.lineTo(-22, -34); c.lineTo(-8, -5); c.closePath(); c.fill();
+  c.moveTo(-6, -5); c.lineTo(-13, -21); c.lineTo(-15, -21); c.lineTo(-8, -5); c.closePath(); c.fill();
   c.beginPath();
-  c.moveTo(-6, 5); c.lineTo(-20, 34); c.lineTo(-22, 34); c.lineTo(-8, 5); c.closePath(); c.fill();
+  c.moveTo(-6, 5); c.lineTo(-13, 21); c.lineTo(-15, 21); c.lineTo(-8, 5); c.closePath(); c.fill();
 
-  // ---------- ДВИГАТЕЛИ ПОД КРЫЛЬЯМИ ----------
-  // Верхний двигатель
+  // ---------- ДВИГАТЕЛИ ПОД КРЫЛЬЯМИ (ближе к фюзеляжу) ----------
   c.fillStyle = dark;
   c.shadowBlur = 0;
   c.beginPath();
-  c.ellipse(-6, -18, 5.5, 3.2, -0.15, 0, Math.PI * 2);
+  c.ellipse(-4, -12, 4.8, 2.8, -0.15, 0, Math.PI * 2);
   c.fill();
-  // блик на двигателе
   c.fillStyle = light;
   c.beginPath();
-  c.ellipse(-7.5, -18.8, 2.2, 1.1, -0.15, 0, Math.PI * 2);
+  c.ellipse(-5.2, -12.7, 1.9, 1, -0.15, 0, Math.PI * 2);
   c.fill();
-  // Нижний двигатель
   c.fillStyle = dark;
   c.beginPath();
-  c.ellipse(-6, 18, 5.5, 3.2, 0.15, 0, Math.PI * 2);
+  c.ellipse(-4, 12, 4.8, 2.8, 0.15, 0, Math.PI * 2);
   c.fill();
   c.fillStyle = light;
   c.beginPath();
-  c.ellipse(-7.5, 18.8, 2.2, 1.1, 0.15, 0, Math.PI * 2);
+  c.ellipse(-5.2, 12.7, 1.9, 1, 0.15, 0, Math.PI * 2);
   c.fill();
 
-  // ---------- ХВОСТОВОЕ ОПЕРЕНИЕ ----------
-  // Горизонтальные стабилизаторы
+  // ---------- ХВОСТОВОЕ ОПЕРЕНИЕ (компактнее) ----------
   c.fillStyle = main;
   c.shadowColor = main;
   c.shadowBlur = 10;
   c.beginPath();
   c.moveTo(-22, -3);
-  c.lineTo(-30, -15);
-  c.lineTo(-33, -15);
+  c.lineTo(-28, -12);
+  c.lineTo(-31, -12);
   c.lineTo(-27, -2);
   c.closePath();
   c.fill();
   c.beginPath();
   c.moveTo(-22, 3);
-  c.lineTo(-30, 15);
-  c.lineTo(-33, 15);
+  c.lineTo(-28, 12);
+  c.lineTo(-31, 12);
   c.lineTo(-27, 2);
   c.closePath();
   c.fill();
 
-  // Вертикальный стабилизатор (в виде сверху — узкий «киль» по оси)
+  // Вертикальный стабилизатор
   c.beginPath();
   c.moveTo(-22, 0);
   c.lineTo(-33, 0);
@@ -1140,11 +1032,10 @@ function drawPlaneShape(c, color) {
   c.shadowColor = main;
   c.shadowBlur = 14;
   c.beginPath();
-  // Нос (заострённый, с лёгким скруглением)
   c.moveTo(26, 0);
   c.quadraticCurveTo(25, -3.5, 21, -5);
-  c.lineTo(14, -6);          // расширение к кабине
-  c.lineTo(-18, -4.5);       // сужение к хвосту
+  c.lineTo(14, -6);
+  c.lineTo(-18, -4.5);
   c.lineTo(-27, -2.5);
   c.lineTo(-30, 0);
   c.lineTo(-27, 2.5);
@@ -1154,7 +1045,7 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
-  // Тёмная нижняя часть фюзеляжа (тень)
+  // Тёмная нижняя часть фюзеляжа
   c.shadowBlur = 0;
   c.fillStyle = dark;
   c.beginPath();
@@ -1183,25 +1074,20 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
-  // Переплёт кабины
   c.strokeStyle = 'rgba(0,0,0,0.5)';
   c.lineWidth = 0.8;
   c.beginPath();
   c.moveTo(21, -2.2); c.lineTo(21, 2.2);
   c.stroke();
 
-  // ---------- ИЛЛЮМИНАТОРЫ (ряд точек вдоль фюзеляжа) ----------
+  // ---------- ИЛЛЮМИНАТОРЫ ----------
   c.fillStyle = 'rgba(0,0,0,0.45)';
   for (let x = 12; x >= -16; x -= 3.2) {
-    c.beginPath();
-    c.arc(x, -3.6, 0.7, 0, Math.PI * 2);
-    c.fill();
-    c.beginPath();
-    c.arc(x, 3.6, 0.7, 0, Math.PI * 2);
-    c.fill();
+    c.beginPath(); c.arc(x, -3.6, 0.7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x, 3.6, 0.7, 0, Math.PI * 2); c.fill();
   }
 
-  // ---------- БЛИК ПО ЦЕНТРУ ФЮЗЕЛЯЖА ----------
+  // ---------- БЛИК ----------
   c.fillStyle = 'rgba(255,255,255,0.12)';
   c.beginPath();
   c.moveTo(22, -0.5);
@@ -1210,17 +1096,6 @@ function drawPlaneShape(c, color) {
   c.lineTo(22, 0.5);
   c.closePath();
   c.fill();
-}
-
-function drawPlanePreview(c, cx, cy, scale, color, angleDeg = 0, alpha = 1) {
-  c.save();
-  c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-  c.translate(cx, cy);
-  c.rotate(angleDeg * Math.PI / 180);
-  c.scale(scale, scale);
-  c.globalAlpha = alpha;
-  drawPlaneShape(c, color);
-  c.restore();
 }
 
 function drawPlaneOnRadar(c, px, py, angleDeg, color, scale) {
@@ -1386,8 +1261,9 @@ function isInDangerZone(x, y, margin = 0) {
   return false;
 }
 
+// Случайная авиакомпания для каждого борта
 function makeFlight(origin, dest) {
-  const airline = selectedAirline;
+  const airline = AIRLINES[Math.floor(Math.random() * AIRLINES.length)];
   const flightId = `${airline.code}-${Math.floor(100 + Math.random() * 900)}`;
   addLog(`Взлетел ${flightId} (${origin.code} → ${dest.code})`, 'success');
   playSound('land');
@@ -1534,16 +1410,15 @@ function draw() {
     if (p.inDanger) {
       const pulse = 1 + Math.sin(Date.now() / 150) * 0.3;
       ctx.strokeStyle = 'rgba(255,82,82,0.9)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(px, py, 26 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 22 * pulse, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Масштаб модели: 0.75 — чтобы самолёт был заметен, но не перекрывал аэропорты
     drawPlaneOnRadar(ctx, px, py, p.angle, color, 0.75);
 
     if (isSelected) {
       ctx.fillStyle = '#fff';
       ctx.font = 'bold 13px system-ui';
-      ctx.fillText(p.id, px, py - 30);
+      ctx.fillText(p.id, px, py - 28);
     }
   }
 }
@@ -1768,10 +1643,6 @@ function loop(ts) {
   if (!last) last = ts; const dt = Math.min((ts - last) / 1000, 0.1); last = ts;
   updateGame(dt); draw(); requestAnimationFrame(loop);
 }
-
-// Инициализация
-buildAirlineChips();
-updateAirlinePreview();
 
 gameStarted = false;
 resizeCanvas();
