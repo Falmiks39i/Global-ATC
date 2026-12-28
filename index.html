@@ -442,3 +442,1708 @@
     font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8fb8a0;
     background: rgba(0,0,0,0.4); border: 1px solid #1b4b2c; border-radius: 4px;
     padding: 7px 12px;
+  }
+  .tut-key kbd {
+    background: #0a1c11; border: 1px solid #00e676; color: #00e676;
+    border-radius: 3px; padding: 2px 7px; font-family: inherit; font-size: 11px; font-weight: 700;
+  }
+
+  .tut-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px; border-top: 1px solid #1b4b2c;
+    background: rgba(0,0,0,0.35); flex-shrink: 0;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .tut-dots { display: flex; gap: 7px; }
+  .tut-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #1b4b2c; transition: 0.25s; cursor: pointer;
+  }
+  .tut-dot.active { background: #00e676; box-shadow: 0 0 10px rgba(0,230,118,0.6); transform: scale(1.2); }
+  .tut-dot.done { background: #00b248; }
+
+  .tut-nav { display: flex; gap: 8px; }
+  .tut-nav button {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 10px 22px; border-radius: 4px; cursor: pointer; transition: 0.2s;
+    background: #12291c; color: #e8f7ee; border: 1px solid #1b4b2c;
+  }
+  .tut-nav button:hover:not(:disabled) { border-color: #00e676; color: #00e676; transform: translateY(-1px); }
+  .tut-nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .tut-nav button.primary {
+    background: linear-gradient(180deg, #00e676, #00b248); color: #061020; border-color: #00e676;
+    box-shadow: 0 0 18px rgba(0,230,118,0.3);
+  }
+  .tut-nav button.primary:hover { box-shadow: 0 0 28px rgba(0,230,118,0.5); }
+  .tut-skip {
+    background: transparent !important; border: none !important; color: #4f7a60 !important;
+    font-size: 10px !important; padding: 6px 10px !important; letter-spacing: 1px !important;
+  }
+  .tut-skip:hover { color: #8fb8a0 !important; }
+
+  /* ============ ЭКРАН ПРОИГРЫША ============ */
+  #gameOverScreen {
+    position: absolute; inset: 0; z-index: 250;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,23,68,0.03) 0px, rgba(255,23,68,0.03) 1px, transparent 1px, transparent 3px),
+      radial-gradient(1000px 600px at 50% 30%, rgba(255,23,68,0.14), transparent 65%),
+      rgba(6,2,3,0.96);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  #gameOverScreen::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode: overlay; opacity: 0.5;
+  }
+  .go-frame {
+    position: relative; width: 100%; max-width: 560px;
+    border: 1px solid rgba(255,23,68,0.45);
+    background: linear-gradient(180deg, rgba(20,4,8,0.96), rgba(6,2,3,0.98));
+    box-shadow: 0 0 0 1px rgba(255,23,68,0.1), 0 30px 80px rgba(0,0,0,0.7), inset 0 0 80px rgba(255,23,68,0.05);
+    animation: consoleIn 0.6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .go-frame::before, .go-frame::after { content: ''; position: absolute; width: 14px; height: 14px; }
+  .go-frame::before { top: -1px; left: -1px; border-top: 2px solid #ff1744; border-left: 2px solid #ff1744; }
+  .go-frame::after { bottom: -1px; right: -1px; border-bottom: 2px solid #ff1744; border-right: 2px solid #ff1744; }
+
+  .go-topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 18px; border-bottom: 1px solid rgba(255,23,68,0.3);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px;
+    color: #a8848c; text-transform: uppercase; background: rgba(0,0,0,0.4);
+  }
+  .go-topbar .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff1744; box-shadow: 0 0 10px #ff1744; margin-right: 7px; animation: blink 1s infinite; }
+
+  .go-head { padding: 24px 24px 18px; }
+  .go-kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 4px; color: #a8848c; text-transform: uppercase; margin-bottom: 8px; }
+  #gameOverScreen h1 {
+    font-family: 'JetBrains Mono', monospace; font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 800; letter-spacing: 4px; color: #ff1744;
+    text-shadow: 0 0 30px rgba(255,23,68,0.5), 0 0 2px #ff1744; line-height: 1.1;
+  }
+  #gameOverScreen .subtitle { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a8848c; margin-top: 10px; }
+
+  .new-record {
+    margin: 0 24px 18px; padding: 10px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: #ffb74d; background: rgba(255,183,77,0.08); border: 1px solid rgba(255,183,77,0.45);
+    display: none; animation: pulseRec 1s infinite alternate;
+  }
+  @keyframes pulseRec { from { opacity: 0.6; } to { opacity: 1; } }
+
+  .stats-box { margin: 0 24px 22px; display: flex; flex-direction: column; }
+  .stats-box .row {
+    display: flex; justify-content: space-between; gap: 30px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #a8848c;
+    padding: 11px 12px; border-bottom: 1px solid rgba(255,23,68,0.15);
+  }
+  .stats-box .row:last-child { border-bottom: none; }
+  .stats-box .row b { color: #00e676; font-family: 'JetBrains Mono', monospace; font-size: 16px; }
+  .stats-box .row.best b { color: #ffb74d; }
+  .stats-box .row.record b { color: #ffb74d; }
+
+  .game-over-buttons { display: flex; gap: 10px; padding: 0 24px 24px; }
+  .game-over-buttons button {
+    flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; padding: 14px; border-radius: 4px;
+    background: #12291c; color: #e8f7ee; border: 1px solid #1b4b2c; cursor: pointer; transition: 0.2s;
+  }
+  .game-over-buttons button.primary {
+    background: linear-gradient(180deg, #00e676, #00b248); color: #061020; border-color: #00e676;
+    box-shadow: 0 0 20px rgba(0,230,118,0.3);
+  }
+  .game-over-buttons button:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(0,230,118,0.35); }
+
+  /* HUD */
+  .hud { position: absolute; top: 16px; left: 16px; display: flex; gap: 16px; background: rgba(4,13,8,0.85); padding: 10px 18px; border-radius: 8px; border: 1px solid #1b4b2c; font-size: 14px; pointer-events: none; }
+  .hud b { color: #00e676; font-family: monospace; font-size: 16px;}
+  .hud .danger b { color: #ff5252; }
+  .hud .timer b { color: #ffb74d; }
+  .hud .best b { color: #ffb74d; }
+  
+  .bottom-panel { height: 130px; flex-shrink: 0; background: #091c10; border-top: 2px solid #1b4b2c; display: flex; padding: 12px; gap: 12px; z-index: 10; }
+  .combined-section { flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: #040d06; border: 1px solid #1b4b2c; border-radius: 6px; padding: 10px 16px; }
+  .info-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .flight-id { color: #00e676; font-weight: 700; font-size: 16px; }
+  .airline-name { color: #e8f7ee; font-weight: 600; font-size: 14px; margin-left: 8px; }
+  .route { color: #8fb8a0; font-size: 14px; }
+  .route b { color: #00e676; }
+  .info-sub { display: flex; justify-content: space-between; font-size: 12px; color: #8fb8a0; margin-bottom: 4px; }
+  .fuel-bar-bg { width: 100%; height: 4px; background: #1b4b2c; border-radius: 2px; margin-bottom: 8px; overflow: hidden; }
+  .fuel-bar-fill { height: 100%; background: #00e676; width: 100%; transition: width 0.3s, background-color 0.3s; }
+  
+  .control-row { display: flex; gap: 12px; align-items: center; }
+  .control-label { font-size: 12px; color: #8fb8a0; min-width: 60px; }
+  .speed-btns { display: flex; gap: 6px; flex-grow: 1; }
+  .speed-btns button { flex: 1; padding: 6px; font-size: 12px; }
+  
+  .log-section { flex: 1; display: flex; flex-direction: column; background: #020604; border: 1px solid #1b4b2c; border-radius: 6px; padding: 8px 12px; overflow: hidden; font-family: monospace; font-size: 12px; }
+  .log-header { font-size: 11px; color: #00e676; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #1b4b2c; padding-bottom: 4px;}
+  .log-content { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  
+  .action-section { display: flex; flex-direction: column; gap: 8px; justify-content: center; width: 160px; flex-shrink: 0; }
+  
+  button { 
+    padding: 10px; 
+    border: 1px solid #1b4b2c; 
+    border-radius: 6px; 
+    background: #040d06; 
+    color: #8fb8a0; 
+    font-weight: 600; 
+    font-size: 13px; 
+    font-family: system-ui; 
+    cursor: pointer; 
+    transition: 0.15s; 
+    outline: none;
+  }
+  button:hover { background: #0a1c11; border-color: #00e676; color: #00e676; }
+  button.primary { background: rgba(0,230,118,0.1); border: 1px solid #00e676; color: #00e676; }
+  button.primary:hover { background: rgba(0,230,118,0.2); box-shadow: 0 0 12px rgba(0,230,118,0.2); }
+  button.active { background: #00e676; color: #061020; border-color: #00e676; }
+  
+  #airportMenu { position: absolute; display: none; grid-template-columns: repeat(4, 1fr); gap: 4px; background: rgba(4, 13, 8, 0.95); border: 1px solid #00e676; border-radius: 6px; padding: 6px; z-index: 50; transform: translate(-50%, -100%); }
+  #airportMenu button { padding: 6px 4px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #0a1c11; color: #e8f7ee; border: 1px solid transparent; cursor: pointer; }
+  #airportMenu button:hover { background: #00e676; color: #061020; }
+  #airportMenu button.current { border: 1px solid #00e676; color: #00e676; }
+
+  #settingsModal { position: absolute; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 300; backdrop-filter: blur(5px); }
+  .modal-content { background: #091c10; border: 2px solid #00e676; border-radius: 12px; padding: 30px; width: 350px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 0 40px rgba(0,230,118,0.2); }
+  .modal-content h2 { color: #00e676; text-align: center; margin-bottom: 10px; }
+  .setting-row { display: flex; flex-direction: column; gap: 8px; }
+  .setting-row label { font-size: 14px; color: #8fb8a0; display: flex; justify-content: space-between; }
+  .setting-row input[type="range"] { width: 100%; cursor: pointer; accent-color: #00e676; }
+  .modal-content button { margin-top: 10px; }
+
+  #startScreen::-webkit-scrollbar { width: 6px; }
+  #startScreen::-webkit-scrollbar-thumb { background: #1b4b2c; border-radius: 3px; }
+
+  @media (max-height: 720px) {
+    .console-head { padding: 16px 20px 10px; }
+    .panel { padding: 14px 18px; }
+    .brief-row { padding: 5px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ СТАРТОВАЯ ЗАГРУЗКА ============ -->
+<div id="splashScreen">
+  <div class="splash-inner">
+    <div class="splash-logo">FALMIKS <span class="thin">STUDIO</span></div>
+    <div class="splash-sub">Based in Kaliningrad</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="console-frame">
+    <div class="console-topbar">
+      <div><span class="dot"></span>GLOBAL ATC · DISPATCH CONSOLE</div>
+      <div class="right">
+        <span>STATUS: <b>STANDBY</b></span>
+        <span>SECTOR: <b>ALL</b></span>
+      </div>
+    </div>
+
+    <div class="console-head">
+      <div class="kicker">// AIR TRAFFIC CONTROL SYSTEM v2.6 //</div>
+      <h1>GLOBAL<span class="thin"> ATC</span></h1>
+      <div class="sub">
+        Вы — <b>главный диспетчер</b>. На радаре десятки бортов, погода портится с каждой минутой.
+        Успевайте менять курсы, обходить смерчи и сажать самолёты, пока кризис не поглотил регион.
+      </div>
+    </div>
+
+    <div class="console-divider"></div>
+
+    <div class="console-grid">
+      <div class="panel">
+        <div class="panel-title">Инструктаж диспетчера</div>
+        <div class="brief-list">
+          <div class="brief-row">
+            <div class="tag">🖱</div>
+            <div><b>Клик по борту</b> — выбрать самолёт и задать новый аэропорт назначения.</div>
+          </div>
+          <div class="brief-row">
+            <div class="tag">⚡</div>
+            <div><b>Скорость</b> — медл. / норм. / быстр. Быстрее = больше расход топлива.</div>
+          </div>
+          <div class="brief-row danger">
+            <div class="tag">🌪</div>
+            <div><b>Красные зоны</b> — смерчи и ураганы. Борт гибнет через 3 секунды — успейте увести!</div>
+          </div>
+          <div class="brief-row warn">
+            <div class="tag">🌧</div>
+            <div><b>Жёлтые зоны</b> — непогода: дополнительный расход топлива, но не смертельно.</div>
+          </div>
+          <div class="brief-row">
+            <div class="tag">⛽</div>
+            <div><b>Топливо</b> — следите за шкалой, иначе борт упадёт.</div>
+          </div>
+          <div class="brief-row">
+            <div class="tag">🎯</div>
+            <div><b>Цель</b> — продержаться как можно дольше, потеряв не более выбранного лимита бортов.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Сводка смены</div>
+        <div class="status-block">
+          <div class="status-line"><span>ЛИМИТ БОРТОВ</span><b>2 → 64</b></div>
+          <div class="status-line"><span>ПОТЕРИ</span><b class="red" id="summaryMaxCrashes">MAX 5</b></div>
+          <div class="status-line"><span>ТРАФИК</span><b class="amber">+100% / 30с</b></div>
+          <div class="status-line"><span>КРАСНЫХ ЗОН</span><b class="red" id="summaryMaxNfz">MAX 6</b></div>
+        </div>
+
+        <div class="difficulty-box">
+          <div class="difficulty-title">Настройка сложности</div>
+          <div class="diff-row">
+            <div class="diff-head">
+              <span>Красные зоны</span>
+              <div class="diff-controls">
+                <button class="diff-btn" id="nfzMinus" type="button">−</button>
+                <span class="diff-val" id="nfzVal">6</span>
+                <button class="diff-btn" id="nfzPlus" type="button">+</button>
+              </div>
+            </div>
+            <div class="slider-wrap">
+              <div class="slider-track"><div class="slider-fill" id="nfzFill"></div></div>
+              <input class="slider-input" type="range" id="nfzSlider" min="5" max="10" step="1" value="6">
+            </div>
+            <div class="diff-hint">От 5 до 10 одновременно</div>
+          </div>
+
+          <div class="diff-row">
+            <div class="diff-head">
+              <span>Лимит потерь</span>
+              <div class="diff-controls">
+                <button class="diff-btn red" id="crashMinus" type="button">−</button>
+                <span class="diff-val red" id="crashVal">5</span>
+                <button class="diff-btn red" id="crashPlus" type="button">+</button>
+              </div>
+            </div>
+            <div class="slider-wrap">
+              <div class="slider-track"><div class="slider-fill red" id="crashFill"></div></div>
+              <input class="slider-input red" type="range" id="crashSlider" min="3" max="7" step="1" value="5">
+            </div>
+            <div class="diff-hint">От 3 до 7 бортов</div>
+          </div>
+        </div>
+
+        <div class="record-box">
+          <div>
+            <div class="label">Личный рекорд</div>
+            <div class="value"><span id="startBest">0</span> <span style="font-size:12px;color:#8fb8a0;font-weight:400;">бортов</span></div>
+          </div>
+          <div style="font-size:26px;">🏆</div>
+        </div>
+
+        <button id="playBtn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          НАЧАТЬ СМЕНУ
+        </button>
+        <button id="tutorialBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 4l7.53 13H4.47L12 6zm-1 5v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+          ОБУЧЕНИЕ
+        </button>
+      </div>
+    </div>
+
+    <div class="console-footer">
+      <div class="keys">
+        <span><kbd>ЛКМ</kbd> выбор борта</span>
+        <span><kbd>ESC</kbd> снять выбор</span>
+      </div>
+      <div>READY · SECTOR ALL · 00:00</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ МОДАЛ ОБУЧЕНИЯ ============ -->
+<div id="tutorialModal">
+  <div class="tut-frame">
+    <div class="tut-topbar">
+      <div><span class="dot"></span>TRAINING MODULE · DISPATCHER BRIEFING</div>
+      <div class="step-counter">ШАГ <b id="tutStepNum">1</b> / <b id="tutStepTotal">7</b></div>
+    </div>
+    <div class="tut-progress"><div class="tut-progress-fill" id="tutProgressFill"></div></div>
+
+    <div class="tut-body" id="tutBody">
+      <div class="tut-slide active" data-slide="0">
+        <div class="tut-kicker">// БРИФИНГ · ВВЕДЕНИЕ //</div>
+        <div class="tut-title"><span class="icon">🛫</span>Добро пожаловать на смену</div>
+        <div class="tut-text">
+          Вы — <b>главный диспетчер</b> глобального сектора. На вашем радаре одновременно десятки бортов,
+          а погода портится с каждой минутой. Ваша задача — <b>сажать самолёты</b>, обходить
+          <span class="red">смертельные зоны</span> и не допустить <b>установленного лимита крушений</b>.
+        </div>
+        <div class="tut-text">
+          Обучение состоит из <b>7 коротких шагов</b>. В конце вы будете полностью готовы к первой смене.
+          Можно пропустить в любой момент.
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item"><div class="demo-label">Цель</div><div class="demo-val green">Продержаться дольше</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Лимит потерь</div><div class="demo-val red">3–7 бортов</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Трафик</div><div class="demo-val amber">2 → 64 борта</div></div>
+        </div>
+      </div>
+
+      <div class="tut-slide" data-slide="1">
+        <div class="tut-kicker">// УПРАВЛЕНИЕ · ВЫБОР БОРТА //</div>
+        <div class="tut-title"><span class="icon">🖱</span>Как выбрать самолёт</div>
+        <div class="tut-text">
+          <b>Кликните</b> по любому самолёту на радаре — он подсветится зелёным, а внизу появится
+          панель с его данными: <b>позывной</b>, <b>авиакомпания</b>, <b>маршрут</b> и <b>топливо</b>.
+        </div>
+        <div class="tut-text">
+          Рядом с бортом откроется <b>меню аэропортов</b> (сетка 4×4). Нажмите на код аэропорта — борт
+          сразу получит новый курс. Текущий пункт назначения подсвечен зелёной рамкой.
+        </div>
+        <div class="tut-keys">
+          <div class="tut-key"><kbd>ЛКМ</kbd> по борту — выбрать</div>
+          <div class="tut-key"><kbd>ЛКМ</kbd> по аэропорту — задать курс</div>
+          <div class="tut-key"><kbd>ESC</kbd> — снять выбор</div>
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item"><div class="demo-label">Позывной</div><div class="demo-val green">SU-472</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Маршрут</div><div class="demo-val">SVO → LHR</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Топливо</div><div class="demo-val green">100%</div></div>
+        </div>
+      </div>
+
+      <div class="tut-slide" data-slide="2">
+        <div class="tut-kicker">// УПРАВЛЕНИЕ · СКОРОСТЬ //</div>
+        <div class="tut-title"><span class="icon">⚡</span>Скорость и расход топлива</div>
+        <div class="tut-text">
+          Для выбранного борта доступны <b>три режима скорости</b>. Чем быстрее — тем <b>больше расход топлива</b>.
+          Медленный режим экономит топливо, но борт дольше остаётся в опасной зоне.
+        </div>
+        <div class="tut-speed-demo">
+          <div class="btn-demo">Медл.</div>
+          <div class="btn-demo active">Норм.</div>
+          <div class="btn-demo">Быстр.</div>
+        </div>
+        <div class="tut-demo" style="margin-top:14px;">
+          <div class="tut-demo-item"><div class="demo-label">Медл.</div><div class="demo-val green">0.2 / сек</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Норм.</div><div class="demo-val amber">0.4 / сек</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Быстр.</div><div class="demo-val red">0.7 / сек</div></div>
+        </div>
+      </div>
+
+      <div class="tut-slide" data-slide="3">
+        <div class="tut-kicker">// ОПАСНОСТЬ · КРАСНЫЕ ЗОНЫ //</div>
+        <div class="tut-title danger"><span class="icon">🌪</span>Смерчи и ураганы</div>
+        <div class="tut-text">
+          <span class="red">Красные зоны</span> — это <b>смерчи, торнадо и ураганы</b>. Если борт оказался внутри,
+          запускается <b>таймер 3 секунды</b>. Успейте увести его — кликните по борту и задайте новый курс.
+        </div>
+        <div class="tut-text">
+          Пока борт в красной зоне, он <b>теряет топливо в 4 раза быстрее</b> и мигает красным кольцом.
+          Если таймер истёк — <span class="red">крушение</span>. После исчерпания лимита потерь смена провалена.
+        </div>
+        <div class="tut-visual">
+          <div class="tut-zone-demo"><div class="tut-zone-circle red">3с</div><span>КРАСНАЯ ЗОНА</span></div>
+          <div class="tut-zone-demo"><div class="tut-zone-circle red" style="animation-delay:0.3s;">⚠</div><span>ТАЙМЕР ГОРИТ</span></div>
+        </div>
+        <div class="tut-keys">
+          <div class="tut-key"><kbd>3 сек</kbd> до крушения</div>
+          <div class="tut-key"><kbd>−2.5</kbd> топлива / сек</div>
+          <div class="tut-key"><kbd>3–7</kbd> лимит потерь</div>
+        </div>
+      </div>
+
+      <div class="tut-slide" data-slide="4">
+        <div class="tut-kicker">// ПОГОДА · ЖЁЛТЫЕ ЗОНЫ //</div>
+        <div class="tut-title warn"><span class="icon">🌧</span>Непогода</div>
+        <div class="tut-text">
+          <span class="amber">Жёлтые зоны</span> — это <b>гроза, турбулентность и ливень</b>. Они <b>не смертельны</b>,
+          но борт внутри них <b>теряет топливо быстрее</b>. Если топливо закончится — самолёт упадёт.
+        </div>
+        <div class="tut-text">
+          Иногда выгоднее пролететь сквозь жёлтую зону, чем делать большой крюк. Следите за шкалой топлива
+          в нижней панели — она становится <span class="red">красной</span> при &lt; 30%.
+        </div>
+        <div class="tut-visual">
+          <div class="tut-zone-demo"><div class="tut-zone-circle yellow">🌧</div><span>ЖЁЛТАЯ ЗОНА</span></div>
+          <div class="tut-zone-demo"><div class="tut-zone-circle yellow">−1.5</div><span>ТОПЛИВА / СЕК</span></div>
+        </div>
+      </div>
+
+      <div class="tut-slide" data-slide="5">
+        <div class="tut-kicker">// РЕСУРСЫ · ТОПЛИВО //</div>
+        <div class="tut-title"><span class="icon">⛽</span>Топливо — это жизнь</div>
+        <div class="tut-text">
+          У каждого борта есть <b>шкала топлива</b>. Она уменьшается постоянно, а в зонах — быстрее.
+          Когда топливо достигает <b>0</b> — самолёт <span class="red">падает</span>.
+        </div>
+        <div class="tut-text">
+          В нижней панели для выбранного борта отображается <b>процент топлива</b> и цветная полоса.
+          Если полоса стала <span class="red">красной</span> — срочно сажайте борт в ближайший аэропорт.
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item"><div class="demo-label">Топливо &gt; 30%</div><div class="demo-val green">● ЗЕЛЁНАЯ</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Топливо &lt; 30%</div><div class="demo-val red">● КРАСНАЯ</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Топливо = 0</div><div class="demo-val red">✖ КРУШЕНИЕ</div></div>
+        </div>
+      </div>
+
+      <div class="tut-slide" data-slide="6">
+        <div class="tut-kicker">// ЦЕЛЬ · РЕКОРД //</div>
+        <div class="tut-title"><span class="icon">🏆</span>Цель смены</div>
+        <div class="tut-text">
+          Ваша цель — <b>продержаться как можно дольше</b> и спасти максимум бортов, не исчерпав лимит потерь.
+          Каждый посаженный самолёт приносит <b>+1</b> в счётчик спасённых.
+        </div>
+        <div class="tut-text">
+          <b>Личный рекорд</b> сохраняется локально и отображается в HUD и в меню. Побейте его — и
+          следующая смена начнётся с новым вызовом.
+        </div>
+        <div class="tut-demo">
+          <div class="tut-demo-item"><div class="demo-label">Посадка</div><div class="demo-val green">+1 спасён</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Крушение</div><div class="demo-val red">+1 потеря</div></div>
+          <div class="tut-demo-item"><div class="demo-label">Лимит</div><div class="demo-val red">3–7 потерь</div></div>
+        </div>
+        <div class="tut-text" style="margin-top:14px;">
+          <b>Готовы?</b> Нажмите «Начать смену» — и удачи на радаре, диспетчер! 🛫
+        </div>
+      </div>
+    </div>
+
+    <div class="tut-footer">
+      <button class="tut-skip" id="tutSkip">Пропустить обучение</button>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-nav">
+        <button id="tutPrev" disabled>← Назад</button>
+        <button id="tutNext" class="primary">Далее →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="mapContainer">
+  <canvas id="radar"></canvas>
+  <div id="airportMenu"></div>
+  
+  <div class="hud">
+    <span class="timer">Время: <b id="hudTimer">00:00</b></span>
+    <span>Спасено: <b id="hudScore">0</b></span>
+    <span class="danger">Потеряно: <b id="hudCrashes">0/5</b></span>
+    <span class="best">Рекорд: <b id="hudBest">0</b></span>
+  </div>
+
+  <div id="settingsModal">
+    <div class="modal-content">
+      <h2>НАСТРОЙКИ</h2>
+      <div class="setting-row">
+        <label>Громкость звука: <span id="volVal">50%</span></label>
+        <input type="range" id="volSlider" min="0" max="100" value="50">
+      </div>
+      <div class="setting-row">
+        <label>Яркость экрана: <span id="brightVal">100%</span></label>
+        <input type="range" id="brightSlider" min="30" max="150" value="100">
+      </div>
+      <button id="closeSettings" class="primary">Сохранить</button>
+    </div>
+  </div>
+
+  <div id="gameOverScreen">
+    <div class="go-frame">
+      <div class="go-topbar">
+        <div><span class="dot"></span>ALERT · SECTOR LOST</div>
+        <div>STATUS: <b style="color:#ff1744;">FAILED</b></div>
+      </div>
+      <div class="go-head">
+        <div class="go-kicker">// CRITICAL FAILURE //</div>
+        <h1>СМЕНА ПРОВАЛЕНА</h1>
+        <div class="subtitle" id="goSubtitle">Потеряно 5 бортов. Кризис поглотил регион.</div>
+      </div>
+      <div class="new-record" id="newRecord">🏆 НОВЫЙ РЕКОРД!</div>
+      <div class="stats-box">
+        <div class="row"><span>СПАСЕНО БОРТОВ</span><b id="goScore">0</b></div>
+        <div class="row"><span>ВРЕМЯ СМЕНЫ</span><b id="goTime">00:00</b></div>
+        <div class="row record"><span>ЛИЧНЫЙ РЕКОРД</span><b id="goBest">0</b></div>
+      </div>
+      <div class="game-over-buttons">
+        <button id="goRestart" class="primary">↻ Заново</button>
+        <button id="goMenu">В меню</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-panel">
+  <div class="combined-section" id="actionPanel" style="opacity: 0.5; pointer-events: none;">
+    <div class="info-header">
+      <div><span class="flight-id" id="selId">Нет борта</span><span class="airline-name" id="selAir"></span></div>
+      <div class="route" id="selRoute">Маршрут: ---</div>
+    </div>
+    <div class="info-sub"><span>Топливо: <b id="selFuelTxt" style="color:#fff">100%</b></span></div>
+    <div class="fuel-bar-bg"><div class="fuel-bar-fill" id="selFuel"></div></div>
+    <div class="control-row">
+      <div class="control-label">Скорость:</div>
+      <div class="speed-btns">
+        <button data-speed="slow">Медл.</button>
+        <button data-speed="normal" class="active">Норм.</button>
+        <button data-speed="fast">Быстр.</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="log-section">
+    <div class="log-header">Системный журнал</div>
+    <div class="log-content" id="logContent"></div>
+  </div>
+  
+  <div class="action-section">
+    <button id="pauseBtn">⏸ Пауза</button>
+    <button id="resetBtn" class="primary">↻ Заново</button>
+    <button id="settingsBtn">⚙ Настройки</button>
+  </div>
+</div>
+
+<script>
+// ============ СТАРТОВАЯ ЗАГРУЗКА ============
+(function initSplash() {
+  const splash = document.getElementById('splashScreen');
+  // Даём анимации прогресс-бара завершиться, затем плавно скрываем
+  setTimeout(() => {
+    splash.classList.add('hidden');
+  }, 2100);
+  // Полностью убираем из DOM, чтобы не мешал
+  setTimeout(() => {
+    splash.style.display = 'none';
+  }, 2900);
+})();
+
+// ============ НАСТРОЙКИ ============
+let masterVolume = 0.5;
+let masterBrightness = 1.0;
+
+document.getElementById('settingsBtn').onclick = () => { document.getElementById('settingsModal').style.display = 'flex'; playSound('click'); };
+document.getElementById('closeSettings').onclick = () => { document.getElementById('settingsModal').style.display = 'none'; playSound('click'); };
+
+document.getElementById('volSlider').addEventListener('input', (e) => {
+  masterVolume = e.target.value / 100;
+  document.getElementById('volVal').textContent = e.target.value + '%';
+});
+
+document.getElementById('brightSlider').addEventListener('input', (e) => {
+  masterBrightness = e.target.value / 100;
+  document.getElementById('brightVal').textContent = e.target.value + '%';
+  document.getElementById('mapContainer').style.filter = `brightness(${masterBrightness})`;
+});
+
+// ============ ЗВУКОВОЙ ДВИЖОК ============
+let audioCtx;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playSound(type) {
+  if (!audioCtx || masterVolume === 0) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+
+  if (type === 'land') {
+    osc.type = 'sine'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+    gain.gain.setValueAtTime(0.1 * masterVolume, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+    osc.start(now); osc.stop(now + 0.4);
+  } else if (type === 'crash') {
+    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, now); osc.frequency.exponentialRampToValueAtTime(30, now + 0.5);
+    gain.gain.setValueAtTime(0.2 * masterVolume, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+    osc.start(now); osc.stop(now + 0.5);
+  } else if (type === 'alert') {
+    osc.type = 'square'; osc.frequency.setValueAtTime(600, now);
+    gain.gain.setValueAtTime(0.05 * masterVolume, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+    osc.start(now); osc.stop(now + 0.1);
+    setTimeout(() => {
+      const o2 = audioCtx.createOscillator(); const g2 = audioCtx.createGain();
+      o2.connect(g2); g2.connect(audioCtx.destination);
+      o2.type = 'square'; o2.frequency.setValueAtTime(600, audioCtx.currentTime);
+      g2.gain.setValueAtTime(0.05 * masterVolume, audioCtx.currentTime); g2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+      o2.start(audioCtx.currentTime); o2.stop(audioCtx.currentTime + 0.1);
+    }, 150);
+  } else if (type === 'click') {
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(800, now);
+    gain.gain.setValueAtTime(0.05 * masterVolume, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+    osc.start(now); osc.stop(now + 0.05);
+  }
+}
+
+// ============ СЛОЖНОСТЬ ============
+const DIFF_NFZ_KEY = 'globalATC_maxNfz';
+const DIFF_CRASH_KEY = 'globalATC_maxCrashes';
+
+let MAX_NFZ = 6;
+let MAX_CRASHES = 5;
+
+try {
+  const n = parseInt(localStorage.getItem(DIFF_NFZ_KEY) || '6', 10);
+  if (n >= 5 && n <= 10) MAX_NFZ = n;
+  const c = parseInt(localStorage.getItem(DIFF_CRASH_KEY) || '5', 10);
+  if (c >= 3 && c <= 7) MAX_CRASHES = c;
+} catch(e) {}
+
+const nfzSlider = document.getElementById('nfzSlider');
+const crashSlider = document.getElementById('crashSlider');
+const nfzVal = document.getElementById('nfzVal');
+const crashVal = document.getElementById('crashVal');
+const nfzFill = document.getElementById('nfzFill');
+const crashFill = document.getElementById('crashFill');
+const summaryMaxNfz = document.getElementById('summaryMaxNfz');
+const summaryMaxCrashes = document.getElementById('summaryMaxCrashes');
+
+function updateDifficultyUI() {
+  nfzSlider.value = MAX_NFZ;
+  crashSlider.value = MAX_CRASHES;
+  nfzVal.textContent = MAX_NFZ;
+  crashVal.textContent = MAX_CRASHES;
+
+  const nfzPct = ((MAX_NFZ - 5) / (10 - 5)) * 100;
+  const crashPct = ((MAX_CRASHES - 3) / (7 - 3)) * 100;
+  nfzFill.style.width = nfzPct + '%';
+  crashFill.style.width = crashPct + '%';
+
+  summaryMaxNfz.textContent = `MAX ${MAX_NFZ}`;
+  summaryMaxCrashes.textContent = `MAX ${MAX_CRASHES}`;
+  document.getElementById('hudCrashes').textContent = `${state.crashes}/${MAX_CRASHES}`;
+  document.getElementById('goSubtitle').textContent = `Потеряно ${MAX_CRASHES} бортов. Кризис поглотил регион.`;
+}
+
+nfzSlider.addEventListener('input', (e) => {
+  MAX_NFZ = parseInt(e.target.value, 10);
+  try { localStorage.setItem(DIFF_NFZ_KEY, String(MAX_NFZ)); } catch(err) {}
+  updateDifficultyUI();
+});
+crashSlider.addEventListener('input', (e) => {
+  MAX_CRASHES = parseInt(e.target.value, 10);
+  try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {}
+  updateDifficultyUI();
+});
+
+document.getElementById('nfzMinus').onclick = () => {
+  if (MAX_NFZ > 5) { MAX_NFZ--; try { localStorage.setItem(DIFF_NFZ_KEY, String(MAX_NFZ)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+document.getElementById('nfzPlus').onclick = () => {
+  if (MAX_NFZ < 10) { MAX_NFZ++; try { localStorage.setItem(DIFF_NFZ_KEY, String(MAX_NFZ)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+document.getElementById('crashMinus').onclick = () => {
+  if (MAX_CRASHES > 3) { MAX_CRASHES--; try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+document.getElementById('crashPlus').onclick = () => {
+  if (MAX_CRASHES < 7) { MAX_CRASHES++; try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+
+// ============ АВИАКОМПАНИИ ============
+const AIRLINES = [
+  { name: 'Аэрофлот',        code: 'SU', accent: '#2a6fd6', pattern: 'stripe',  tail: '#2a6fd6' },
+  { name: 'Emirates',        code: 'EK', accent: '#d62828', pattern: 'stripe',  tail: '#d62828' },
+  { name: 'Lufthansa',       code: 'LH', accent: '#f2c200', pattern: 'stripe',  tail: '#f2c200' },
+  { name: 'British Airways', code: 'BA', accent: '#1d4ed8', pattern: 'stripe',  tail: '#1d4ed8' },
+  { name: 'Air France',      code: 'AF', accent: '#3b4fa8', pattern: 'tricolor', tail: '#3b4fa8' },
+  { name: 'Delta',           code: 'DL', accent: '#e85d04', pattern: 'stripe',  tail: '#e85d04' },
+  { name: 'Qatar Airways',   code: 'QR', accent: '#7b2cbf', pattern: 'stripe',  tail: '#7b2cbf' },
+  { name: 'Singapore',       code: 'SQ', accent: '#0ea5a4', pattern: 'stripe',  tail: '#0ea5a4' }
+];
+
+// ============ МОДЕЛЬ САМОЛЁТА ============
+function drawPlaneShape(c, accent, tail, pattern) {
+  const white = '#f4f7f5';
+  const bodyDark = 'rgba(0,0,0,0.22)';
+  const bodyLight = 'rgba(255,255,255,0.85)';
+  const accentColor = accent || '#00e676';
+  const tailColor = tail || accentColor;
+
+  c.fillStyle = white;
+  c.shadowColor = 'rgba(255,255,255,0.35)';
+  c.shadowBlur = 10;
+  c.beginPath();
+  c.moveTo(8, -4); c.lineTo(-8, -21); c.lineTo(-13, -21); c.lineTo(-6, -5); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(8, 4); c.lineTo(-8, 21); c.lineTo(-13, 21); c.lineTo(-6, 5); c.closePath(); c.fill();
+
+  c.shadowBlur = 0;
+  c.fillStyle = bodyDark;
+  c.beginPath();
+  c.moveTo(-6, -5); c.lineTo(-13, -21); c.lineTo(-15, -21); c.lineTo(-8, -5); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(-6, 5); c.lineTo(-13, 21); c.lineTo(-15, 21); c.lineTo(-8, 5); c.closePath(); c.fill();
+
+  c.fillStyle = accentColor;
+  c.beginPath(); c.moveTo(-13, -21); c.lineTo(-15, -21); c.lineTo(-14, -19); c.lineTo(-12, -19); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(-13, 21); c.lineTo(-15, 21); c.lineTo(-14, 19); c.lineTo(-12, 19); c.closePath(); c.fill();
+
+  c.fillStyle = 'rgba(0,0,0,0.35)';
+  c.beginPath(); c.ellipse(-4, -12, 4.8, 2.8, -0.15, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.55)';
+  c.beginPath(); c.ellipse(-5.2, -12.7, 1.9, 1, -0.15, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(0,0,0,0.35)';
+  c.beginPath(); c.ellipse(-4, 12, 4.8, 2.8, 0.15, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.55)';
+  c.beginPath(); c.ellipse(-5.2, 12.7, 1.9, 1, 0.15, 0, Math.PI * 2); c.fill();
+
+  c.fillStyle = white;
+  c.shadowColor = 'rgba(255,255,255,0.3)';
+  c.shadowBlur = 8;
+  c.beginPath();
+  c.moveTo(-22, -3); c.lineTo(-28, -12); c.lineTo(-31, -12); c.lineTo(-27, -2); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(-22, 3); c.lineTo(-28, 12); c.lineTo(-31, 12); c.lineTo(-27, 2); c.closePath(); c.fill();
+
+  c.fillStyle = tailColor;
+  c.shadowColor = tailColor;
+  c.shadowBlur = 10;
+  c.beginPath();
+  c.moveTo(-22, 0); c.lineTo(-33, 0); c.lineTo(-29, -3); c.lineTo(-23, -3); c.closePath(); c.fill();
+
+  c.fillStyle = white;
+  c.shadowColor = 'rgba(255,255,255,0.45)';
+  c.shadowBlur = 14;
+  c.beginPath();
+  c.moveTo(26, 0);
+  c.quadraticCurveTo(25, -3.5, 21, -5);
+  c.lineTo(14, -6);
+  c.lineTo(-18, -4.5);
+  c.lineTo(-27, -2.5);
+  c.lineTo(-30, 0);
+  c.lineTo(-27, 2.5);
+  c.lineTo(-18, 4.5);
+  c.lineTo(14, 6);
+  c.quadraticCurveTo(25, 3.5, 26, 0);
+  c.closePath();
+  c.fill();
+
+  c.shadowBlur = 0;
+  c.fillStyle = bodyDark;
+  c.beginPath();
+  c.moveTo(24, 1.5);
+  c.quadraticCurveTo(22, 4, 18, 5);
+  c.lineTo(14, 5.5);
+  c.lineTo(-18, 4);
+  c.lineTo(-27, 2.3);
+  c.lineTo(-28, 0);
+  c.lineTo(-26, 1.5);
+  c.lineTo(-18, 3);
+  c.lineTo(14, 4.5);
+  c.quadraticCurveTo(22, 3, 24, 1.5);
+  c.closePath();
+  c.fill();
+
+  if (pattern === 'tricolor') {
+    c.fillStyle = '#2a4bd7'; c.fillRect(-20, -1.6, 40, 1.1);
+    c.fillStyle = '#ffffff'; c.fillRect(-20, -0.5, 40, 1.0);
+    c.fillStyle = '#d62828'; c.fillRect(-20, 0.5, 40, 1.1);
+  } else {
+    c.fillStyle = accentColor;
+    c.beginPath();
+    c.moveTo(22, 0);
+    c.quadraticCurveTo(21, -1.2, 18, -1.4);
+    c.lineTo(-24, -1.4);
+    c.lineTo(-24, 1.4);
+    c.lineTo(18, 1.4);
+    c.quadraticCurveTo(21, 1.2, 22, 0);
+    c.closePath();
+    c.fill();
+  }
+
+  c.fillStyle = 'rgba(20,40,60,0.75)';
+  c.beginPath();
+  c.moveTo(23, 0);
+  c.quadraticCurveTo(22, -2.2, 19, -3);
+  c.lineTo(16, -3);
+  c.lineTo(16, 3);
+  c.lineTo(19, 3);
+  c.quadraticCurveTo(22, 2.2, 23, 0);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.7)';
+  c.lineWidth = 0.6;
+  c.beginPath(); c.moveTo(21, -2.2); c.lineTo(21, 2.2); c.stroke();
+
+  c.fillStyle = 'rgba(20,40,60,0.55)';
+  for (let x = 12; x >= -16; x -= 3.2) {
+    c.beginPath(); c.arc(x, -3.6, 0.65, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x, 3.6, 0.65, 0, Math.PI * 2); c.fill();
+  }
+
+  c.fillStyle = bodyLight;
+  c.beginPath();
+  c.moveTo(22, -0.5); c.lineTo(-24, -0.5); c.lineTo(-24, -0.2); c.lineTo(22, -0.2);
+  c.closePath(); c.fill();
+}
+
+function drawPlaneOnRadar(c, px, py, angleDeg, airline, scale, isSelected, inDanger) {
+  c.save();
+  c.translate(px, py);
+  c.rotate(angleDeg * Math.PI / 180);
+  c.scale(scale, scale);
+
+  if (isSelected) {
+    c.shadowColor = '#00e676'; c.shadowBlur = 22;
+  } else if (inDanger) {
+    c.shadowColor = '#ff1744'; c.shadowBlur = 22;
+  } else {
+    c.shadowColor = 'rgba(255,255,255,0.35)'; c.shadowBlur = 10;
+  }
+
+  drawPlaneShape(c, airline.accent, airline.tail, airline.pattern);
+
+  if (isSelected) {
+    c.shadowBlur = 0;
+    c.strokeStyle = 'rgba(0,230,118,0.95)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(0, 0, 33, 0, Math.PI * 2);
+    c.stroke();
+  }
+
+  c.restore();
+}
+
+// ============ ЖИВАЯ ПОГОДА ============
+function createOrganicPolygon(cx, cy, baseRadius, vertexCount) {
+  const verts = [];
+  const startAngle = Math.random() * Math.PI * 2;
+  for (let i = 0; i < vertexCount; i++) {
+    const angle = startAngle + (i / vertexCount) * Math.PI * 2;
+    const noise = 0.55 + Math.random() * 0.75;
+    verts.push({
+      angle,
+      baseR: baseRadius * noise,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.25 + Math.random() * 0.4,
+      wobble: 0.06 + Math.random() * 0.12
+    });
+  }
+  return verts;
+}
+
+function updateWeatherZone(zone, dt, t) {
+  zone.x += zone.vx * dt;
+  zone.y += zone.vy * dt;
+
+  const margin = 120;
+  if (zone.x < margin) { zone.x = margin; zone.vx = Math.abs(zone.vx); }
+  if (zone.x > BASE_W - margin) { zone.x = BASE_W - margin; zone.vx = -Math.abs(zone.vx); }
+  if (zone.y < margin) { zone.y = margin; zone.vy = Math.abs(zone.vy); }
+  if (zone.y > BASE_H - margin) { zone.y = BASE_H - margin; zone.vy = -Math.abs(zone.vy); }
+
+  zone.rot += zone.rotSpeed * dt;
+
+  for (const v of zone.verts) {
+    v.currentR = v.baseR * (1 + Math.sin(t * v.speed + v.phase) * v.wobble);
+  }
+}
+
+function getZonePolygonScreen(zone, scaleX, scaleY) {
+  const pts = [];
+  const zx = zone.x * scaleX + mapShiftX;
+  const zy = zone.y * scaleY + mapShiftY;
+  const cosR = Math.cos(zone.rot), sinR = Math.sin(zone.rot);
+  for (const v of zone.verts) {
+    const r = (v.currentR || v.baseR) * scaleX;
+    const a = v.angle;
+    const lx = Math.cos(a) * r;
+    const ly = Math.sin(a) * r;
+    const rx = lx * cosR - ly * sinR;
+    const ry = lx * sinR + ly * cosR;
+    pts.push({ x: zx + rx, y: zy + ry });
+  }
+  return pts;
+}
+
+function pointInPolygon(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].x, yi = pts[i].y;
+    const xj = pts[j].x, yj = pts[j].y;
+    const intersect = ((yi > y) !== (yj > y)) &&
+      (x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInWeatherZone(zone, worldX, worldY, scaleX, scaleY, margin = 0) {
+  const sx = worldX * scaleX + mapShiftX;
+  const sy = worldY * scaleY + mapShiftY;
+  const pts = getZonePolygonScreen(zone, scaleX, scaleY);
+  if (pointInPolygon(sx, sy, pts)) return true;
+  if (margin > 0) {
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const d = distToSegment(sx, sy, a.x, a.y, b.x, b.y);
+      if (d < margin * scaleX) return true;
+    }
+  }
+  return false;
+}
+
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  const cx = x1 + t * dx, cy = y1 + t * dy;
+  return Math.hypot(px - cx, py - cy);
+}
+
+function drawWeatherZone(c, zone, scaleX, scaleY, t, type) {
+  const isDanger = type === 'danger';
+  const baseColor = isDanger ? '255,82,82' : '255,235,59';
+  const borderColor = isDanger ? 'rgba(255,82,82,0.9)' : 'rgba(255,235,59,0.75)';
+
+  const pts = getZonePolygonScreen(zone, scaleX, scaleY);
+  if (pts.length < 3) return;
+
+  const zx = zone.x * scaleX + mapShiftX;
+  const zy = zone.y * scaleY + mapShiftY;
+
+  const maxR = Math.max(...pts.map(p => Math.hypot(p.x - zx, p.y - zy)), 1);
+  const grad = c.createRadialGradient(zx, zy, maxR * 0.1, zx, zy, maxR);
+  if (isDanger) {
+    grad.addColorStop(0, 'rgba(255,82,82,0.42)');
+    grad.addColorStop(0.55, 'rgba(255,82,82,0.22)');
+    grad.addColorStop(1, 'rgba(255,82,82,0.10)');
+  } else {
+    grad.addColorStop(0, 'rgba(255,235,59,0.34)');
+    grad.addColorStop(0.55, 'rgba(255,235,59,0.18)');
+    grad.addColorStop(1, 'rgba(255,235,59,0.08)');
+  }
+
+  c.beginPath();
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  let midX = (last.x + first.x) / 2;
+  let midY = (last.y + first.y) / 2;
+  c.moveTo(midX, midY);
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const next = pts[(i + 1) % pts.length];
+    const mx = (p.x + next.x) / 2;
+    const my = (p.y + next.y) / 2;
+    c.quadraticCurveTo(p.x, p.y, mx, my);
+  }
+  c.closePath();
+  c.fillStyle = grad;
+  c.fill();
+
+  c.strokeStyle = borderColor;
+  c.lineWidth = 2;
+  c.setLineDash(isDanger ? [8, 6] : [4, 6]);
+  c.lineDashOffset = -t * (isDanger ? 28 : 14);
+  c.beginPath();
+  midX = (last.x + first.x) / 2;
+  midY = (last.y + first.y) / 2;
+  c.moveTo(midX, midY);
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const next = pts[(i + 1) % pts.length];
+    const mx = (p.x + next.x) / 2;
+    const my = (p.y + next.y) / 2;
+    c.quadraticCurveTo(p.x, p.y, mx, my);
+  }
+  c.closePath();
+  c.stroke();
+  c.setLineDash([]);
+
+  c.save();
+  c.beginPath();
+  c.arc(zx, zy, maxR * 0.25, 0, Math.PI * 2);
+  const coreGrad = c.createRadialGradient(zx, zy, 0, zx, zy, maxR * 0.25);
+  if (isDanger) {
+    coreGrad.addColorStop(0, 'rgba(255,120,120,0.35)');
+    coreGrad.addColorStop(1, 'rgba(255,82,82,0)');
+  } else {
+    coreGrad.addColorStop(0, 'rgba(255,245,120,0.30)');
+    coreGrad.addColorStop(1, 'rgba(255,235,59,0)');
+  }
+  c.fillStyle = coreGrad;
+  c.fill();
+  c.restore();
+
+  if (isDanger) {
+    c.strokeStyle = 'rgba(255,180,180,0.55)';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    for (let a = 0; a < Math.PI * 4; a += 0.18) {
+      const rr = maxR * 0.48 * (a / (Math.PI * 4));
+      const px = zx + Math.cos(a + t * 1.5) * rr;
+      const py = zy + Math.sin(a + t * 1.5) * rr;
+      if (a === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.stroke();
+
+    c.strokeStyle = 'rgba(255,220,220,0.8)';
+    c.lineWidth = 1.2;
+    for (let i = 0; i < 3; i++) {
+      const ang = t * 0.9 + i * 2.1;
+      const rr = maxR * 0.28;
+      const cx = zx + Math.cos(ang) * rr;
+      const cy = zy + Math.sin(ang) * rr;
+      c.beginPath();
+      c.moveTo(cx - 5, cy - 4);
+      c.lineTo(cx + 1, cy + 1);
+      c.lineTo(cx - 3, cy + 4);
+      c.lineTo(cx + 4, cy + 8);
+      c.stroke();
+    }
+  } else {
+    c.strokeStyle = 'rgba(255,240,150,0.55)';
+    c.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      const seed = i * 7.3;
+      const ang = seed + t * 0.4;
+      const rr = maxR * (0.2 + 0.45 * ((i % 4) / 4));
+      const px = zx + Math.cos(ang) * rr;
+      const py = zy + Math.sin(ang) * rr;
+      const len = 6 + Math.sin(seed + t) * 2;
+      c.beginPath();
+      c.moveTo(px, py);
+      c.lineTo(px - 1.5, py + len);
+      c.stroke();
+    }
+  }
+
+  c.font = `bold ${isDanger ? 14 : 13}px system-ui`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = isDanger ? 'rgba(255,120,120,0.95)' : 'rgba(255,240,120,0.92)';
+  c.fillText(zone.name, zx, zy);
+}
+
+// ============ ОБУЧЕНИЕ ============
+const TUT_TOTAL = 7;
+let tutSlide = 0;
+
+const tutModal = document.getElementById('tutorialModal');
+const tutSlides = document.querySelectorAll('.tut-slide');
+const tutDots = document.getElementById('tutDots');
+const tutPrev = document.getElementById('tutPrev');
+const tutNext = document.getElementById('tutNext');
+const tutSkip = document.getElementById('tutSkip');
+const tutProgressFill = document.getElementById('tutProgressFill');
+const tutStepNum = document.getElementById('tutStepNum');
+const tutStepTotal = document.getElementById('tutStepTotal');
+
+tutStepTotal.textContent = TUT_TOTAL;
+
+for (let i = 0; i < TUT_TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'tut-dot';
+  d.dataset.index = i;
+  d.onclick = () => goToTutSlide(i);
+  tutDots.appendChild(d);
+}
+
+function updateTutUI() {
+  tutSlides.forEach((s, i) => s.classList.toggle('active', i === tutSlide));
+  document.querySelectorAll('.tut-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === tutSlide);
+    d.classList.toggle('done', i < tutSlide);
+  });
+  tutStepNum.textContent = tutSlide + 1;
+  tutProgressFill.style.width = ((tutSlide + 1) / TUT_TOTAL * 100) + '%';
+  tutPrev.disabled = tutSlide === 0;
+  tutNext.textContent = tutSlide === TUT_TOTAL - 1 ? 'Начать смену →' : 'Далее →';
+  tutNext.classList.add('primary');
+}
+
+function goToTutSlide(i) {
+  tutSlide = Math.max(0, Math.min(TUT_TOTAL - 1, i));
+  updateTutUI();
+  playSound('click');
+  document.getElementById('tutBody').scrollTop = 0;
+}
+
+function openTutorial() {
+  tutSlide = 0;
+  updateTutUI();
+  tutModal.classList.add('active');
+  playSound('click');
+}
+
+function closeTutorial(startGame = false) {
+  tutModal.classList.remove('active');
+  if (startGame) { initAudio(); playSound('land'); resetGame(); }
+  playSound('click');
+}
+
+document.getElementById('tutorialBtn').onclick = openTutorial;
+tutNext.onclick = () => {
+  if (tutSlide === TUT_TOTAL - 1) closeTutorial(true);
+  else goToTutSlide(tutSlide + 1);
+};
+tutPrev.onclick = () => goToTutSlide(tutSlide - 1);
+tutSkip.onclick = () => closeTutorial(false);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && tutModal.classList.contains('active')) closeTutorial(false);
+});
+
+// ============ ОСНОВНАЯ ИГРА ============
+const canvas = document.getElementById('radar'), ctx = canvas.getContext('2d');
+const airportMenuEl = document.getElementById('airportMenu');
+const logContentEl = document.getElementById('logContent');
+let W, H, BASE_W = 1920, BASE_H = 1080;
+let mapShiftX = -7, mapShiftY = 93; 
+
+function resizeCanvas() {
+  const container = document.getElementById('mapContainer');
+  W = container.clientWidth; H = container.clientHeight;
+  canvas.width = W; canvas.height = H;
+}
+window.addEventListener('resize', resizeCanvas);
+
+const AIRPORTS = [
+  { code: 'SVO', lat: 55.97, lng: 37.41, offX: -29, offY: -18 },
+  { code: 'KGD', lat: 54.89, lng: 20.59, offX: -33, offY: -22 },
+  { code: 'LHR', lat: 51.47, lng: -0.45, offX: -38, offY: -27 },
+  { code: 'JFK', lat: 40.64, lng: -73.78, offX: -47, offY: -18 },
+  { code: 'LAX', lat: 33.94, lng: -118.40, offX: -2, offY: 1 },
+  { code: 'DXB', lat: 25.25, lng: 55.36, offX: -30, offY: -29 },
+  { code: 'HND', lat: 35.54, lng: 139.78, offX: -38, offY: -37 },
+  { code: 'SYD', lat: -33.94, lng: 151.17, offX: -45, offY: -65 },
+  { code: 'GRU', lat: -23.43, lng: -46.47, offX: -45, offY: -65 },
+  { code: 'JNB', lat: -26.13, lng: 28.24, offX: -116, offY: -200 },
+  { code: 'PEK', lat: 40.07, lng: 116.59, offX: -45, offY: -27 },
+  { code: 'DEL', lat: 28.55, lng: 77.10, offX: -38, offY: -9 },
+  { code: 'SIN', lat: 1.36, lng: 103.99, offX: -35, offY: -27 },
+  { code: 'CAI', lat: 30.11, lng: 31.40, offX: -45, offY: -35 },
+  { code: 'MEX', lat: 19.43, lng: -99.07, offX: -30, offY: -36 },
+  { code: 'SEA', lat: 47.45, lng: -122.31, offX: -40, offY: -23 },
+  { code: 'CPT', lat: -33.97, lng: 18.60, offX: -21, offY: -75 }
+];
+
+AIRPORTS.forEach(ap => {
+  const baseX = (ap.lng + 180) / 360 * BASE_W;
+  const baseY = (85 - ap.lat) / 150 * BASE_H;
+  ap.x = baseX + ap.offX; ap.y = baseY + ap.offY;
+});
+
+const DISASTERS = ['СМЕРЧ!', 'ТОРНАДО!', 'УРАГАН!'];
+const WEATHER_ZONES = ['ГРОЗА', 'ТУРБУЛЕНТНОСТЬ', 'ЛИВЕНЬ'];
+
+let state = { planes: [], score: 0, crashes: 0 };
+let paused = false, selected = null, gameOver = false, gameStarted = false;
+let storms = [], noFlyZones = [], time = 0, maxPlanes = 2, spawnTimer = 0, stormTimer = 0, nfzTimer = 0, lastDoubleTime = 0;
+
+const SPEED_SLOW = 18, SPEED_NORMAL = 32, SPEED_FAST = 55;
+const DANGER_TIME = 3;
+
+const BEST_KEY = 'globalATC_best';
+let bestScore = 0;
+try { bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch(e) { bestScore = 0; }
+
+function saveBest(value) {
+  bestScore = value;
+  try { localStorage.setItem(BEST_KEY, String(value)); } catch(e) {}
+}
+
+function updateBestDisplay() {
+  document.getElementById('hudBest').textContent = bestScore;
+  document.getElementById('startBest').textContent = bestScore;
+}
+updateBestDisplay();
+updateDifficultyUI();
+
+const bgImage = new Image();
+bgImage.src = 'map.jpg'; 
+let bgLoaded = false;
+bgImage.onload = () => { bgLoaded = true; };
+
+function addLog(text, type = '') {
+  const div = document.createElement('div'); div.className = `log-msg ${type}`;
+  div.textContent = `> ${text}`; logContentEl.appendChild(div);
+  if (logContentEl.children.length > 5) logContentEl.removeChild(logContentEl.firstChild);
+  logContentEl.scrollTop = logContentEl.scrollHeight;
+}
+
+// ============ РАВНОМЕРНОЕ РАСПРЕДЕЛЕНИЕ ЗОН ============
+const GRID_COLS = 4;
+const GRID_ROWS = 3;
+const ZONE_MIN_DIST = 280;
+const ZONE_SECTOR_PADDING = 90;
+
+function getZoneSector(x, y) {
+  const col = Math.min(GRID_COLS - 1, Math.max(0, Math.floor(x / (BASE_W / GRID_COLS))));
+  const row = Math.min(GRID_ROWS - 1, Math.max(0, Math.floor(y / (BASE_H / GRID_ROWS))));
+  return { col, row, idx: row * GRID_COLS + col };
+}
+
+function pickZonePosition(baseRadius, type) {
+  const allZones = [...noFlyZones, ...storms];
+  const sectorSizeX = BASE_W / GRID_COLS;
+  const sectorSizeY = BASE_H / GRID_ROWS;
+
+  const occupied = new Array(GRID_COLS * GRID_ROWS).fill(0);
+  for (const z of allZones) {
+    const s = getZoneSector(z.x, z.y);
+    occupied[s.idx]++;
+  }
+
+  const sectors = [];
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const idx = r * GRID_COLS + c;
+      const cx = (c + 0.5) * sectorSizeX;
+      const cy = (r + 0.5) * sectorSizeY;
+      sectors.push({ c, r, idx, cx, cy, load: occupied[idx] });
+    }
+  }
+  sectors.sort((a, b) => a.load - b.load);
+
+  for (const sector of sectors) {
+    const minX = sector.c * sectorSizeX + ZONE_SECTOR_PADDING;
+    const maxX = (sector.c + 1) * sectorSizeX - ZONE_SECTOR_PADDING;
+    const minY = sector.r * sectorSizeY + ZONE_SECTOR_PADDING;
+    const maxY = (sector.r + 1) * sectorSizeY - ZONE_SECTOR_PADDING;
+
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const x = minX + Math.random() * Math.max(1, maxX - minX);
+      const y = minY + Math.random() * Math.max(1, maxY - minY);
+
+      let tooClose = false;
+      for (const z of allZones) {
+        if (Math.hypot(z.x - x, z.y - y) < ZONE_MIN_DIST) { tooClose = true; break; }
+      }
+      if (tooClose) continue;
+
+      const flying = state.planes.filter(p => p.status === 'flying');
+      if (flying.some(p => Math.hypot(p.x - x, p.y - y) < 140)) continue;
+
+      const nearAirport = AIRPORTS.some(ap => Math.hypot(ap.x - x, ap.y - y) < 160);
+      if (nearAirport) continue;
+
+      return { x, y };
+    }
+  }
+
+  return {
+    x: 200 + Math.random() * (BASE_W - 400),
+    y: 200 + Math.random() * (BASE_H - 400)
+  };
+}
+
+function isInDangerZone(x, y, margin = 0) {
+  const scaleX = W / BASE_W, scaleY = H / BASE_H;
+  for (const nfz of noFlyZones) {
+    if (pointInWeatherZone(nfz, x, y, scaleX, scaleY, margin)) return true;
+  }
+  return false;
+}
+
+function makeFlight(origin, dest) {
+  const airline = AIRLINES[Math.floor(Math.random() * AIRLINES.length)];
+  const flightId = `${airline.code}-${Math.floor(100 + Math.random() * 900)}`;
+  addLog(`Взлетел ${flightId} (${origin.code} → ${dest.code})`, 'success');
+  playSound('land');
+  
+  return { 
+    id: flightId, airline: airline.name, airlineCode: airline.code,
+    airlineAccent: airline.accent, airlineTail: airline.tail, airlinePattern: airline.pattern,
+    origin, dest, 
+    x: origin.x, y: origin.y, startX: origin.x, startY: origin.y, t: 0,
+    speed: SPEED_NORMAL, mode: 'normal', status: 'flying', fuel: 100, angle: 0,
+    inDanger: false, dangerTimer: 0
+  };
+}
+
+function spawnRandomFlight() {
+  const safeAirports = AIRPORTS.filter(ap => !isInDangerZone(ap.x, ap.y, 40));
+  const pool = safeAirports.length > 0 ? safeAirports : AIRPORTS;
+  const o = pool[Math.floor(Math.random() * pool.length)];
+  let d;
+  do { d = AIRPORTS[Math.floor(Math.random() * AIRPORTS.length)]; } while (d.code === o.code);
+  return makeFlight(o, d);
+}
+
+function createZone(x, y, baseRadius, type) {
+  const vertexCount = 10 + Math.floor(Math.random() * 5);
+  return {
+    x, y,
+    vx: (Math.random() - 0.5) * (type === 'danger' ? 8 : 12),
+    vy: (Math.random() - 0.5) * (type === 'danger' ? 8 : 12),
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.25,
+    radius: baseRadius,
+    verts: createOrganicPolygon(x, y, baseRadius, vertexCount),
+    life: type === 'danger' ? 20 : 15,
+    name: type === 'danger'
+      ? DISASTERS[Math.floor(Math.random() * DISASTERS.length)]
+      : WEATHER_ZONES[Math.floor(Math.random() * WEATHER_ZONES.length)]
+  };
+}
+
+function spawnNFZ() {
+  const baseRadius = 75 + Math.random() * 55;
+  const pos = pickZonePosition(baseRadius, 'danger');
+  noFlyZones.push(createZone(pos.x, pos.y, baseRadius, 'danger'));
+}
+
+function spawnStorm() {
+  const baseRadius = 80 + Math.random() * 60;
+  const pos = pickZonePosition(baseRadius, 'weather');
+  storms.push(createZone(pos.x, pos.y, baseRadius, 'weather'));
+}
+
+function resetGame() {
+  state = { planes: [], score: 0, crashes: 0 };
+  time = 0; maxPlanes = 2; spawnTimer = 0; stormTimer = 0; nfzTimer = 0; lastDoubleTime = 0;
+  storms = []; noFlyZones = [];
+  paused = false; selected = null; gameOver = false; gameStarted = true;
+  logContentEl.innerHTML = ''; addLog(`Смена открыта. Лимит потерь: ${MAX_CRASHES}, красных зон: ${MAX_NFZ}.`);
+  for (let i = 0; i < 2; i++) state.planes.push(spawnRandomFlight());
+  airportMenuEl.style.display = 'none';
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('gameOverScreen').style.display = 'none';
+  document.getElementById('pauseBtn').textContent = '⏸ Пауза';
+  updateHUD(); updateSelectedInfo(); resizeCanvas();
+}
+
+function updateHUD() {
+  const mins = Math.floor(time / 60);
+  const secs = Math.floor(time % 60).toString().padStart(2, '0');
+  document.getElementById('hudTimer').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
+  document.getElementById('hudScore').textContent = Math.floor(state.score / 100);
+  document.getElementById('hudCrashes').textContent = `${state.crashes}/${MAX_CRASHES}`;
+}
+
+function triggerGameOver() {
+  if (gameOver) return;
+  gameOver = true;
+  selected = null;
+  updateSelectedInfo();
+  airportMenuEl.style.display = 'none';
+
+  const finalScore = Math.floor(state.score / 100);
+  const mins = Math.floor(time / 60);
+  const secs = Math.floor(time % 60).toString().padStart(2, '0');
+  const isRecord = finalScore > bestScore;
+
+  document.getElementById('goScore').textContent = finalScore;
+  document.getElementById('goTime').textContent = `${mins.toString().padStart(2, '0')}:${secs}`;
+  document.getElementById('newRecord').style.display = isRecord ? 'block' : 'none';
+  document.getElementById('goSubtitle').textContent = `Потеряно ${MAX_CRASHES} бортов. Кризис поглотил регион.`;
+
+  if (isRecord) { saveBest(finalScore); playSound('land'); } else { playSound('crash'); }
+  document.getElementById('goBest').textContent = bestScore;
+  updateBestDisplay();
+
+  document.getElementById('gameOverScreen').style.display = 'flex';
+}
+
+function draw() {
+  ctx.fillStyle = '#020604'; ctx.fillRect(0, 0, W, H);
+  const scaleX = W / BASE_W, scaleY = H / BASE_H;
+
+  if (bgLoaded) { ctx.drawImage(bgImage, 0, 0, W, H); }
+  else {
+    ctx.strokeStyle = 'rgba(0,230,118,0.1)'; ctx.lineWidth = 1;
+    for (let i = -180; i <= 180; i += 15) { const x = (i + 180) / 360 * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let i = -60; i <= 80; i += 15) { const y = (85 - i) / 150 * H; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  }
+
+  ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  
+  for (const ap of AIRPORTS) {
+    const px = ap.x * scaleX + mapShiftX, py = ap.y * scaleY + mapShiftY;
+    ctx.fillStyle = 'rgba(0,230,118,0.2)'; ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#00e676'; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.beginPath(); ctx.roundRect(px - 20, py - 28, 40, 18, 4); ctx.fill();
+    ctx.fillStyle = '#00e676'; ctx.fillText(ap.code, px, py - 19);
+  }
+
+  const simT = performance.now() / 1000;
+
+  for (const storm of storms) {
+    drawWeatherZone(ctx, storm, scaleX, scaleY, simT, 'weather');
+  }
+  for (const nfz of noFlyZones) {
+    drawWeatherZone(ctx, nfz, scaleX, scaleY, simT, 'danger');
+  }
+
+  const activePlanes = state.planes.filter(p => p.status === 'flying');
+
+  for (const p of activePlanes) {
+    if (p === selected) {
+      ctx.strokeStyle = 'rgba(0,230,118,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      const startX = p.startX * scaleX + mapShiftX, startY = p.startY * scaleY + mapShiftY;
+      const endX = p.dest.x * scaleX + mapShiftX, endY = p.dest.y * scaleY + mapShiftY;
+      const midX = (startX + endX) / 2, midY = (startY + endY) / 2;
+      const arcOffset = Math.hypot(endX - startX, endY - startY) * 0.2;
+      const angle = Math.atan2(endY - startY, endX - startX);
+      const cpX = midX - Math.sin(angle) * arcOffset, cpY = midY + Math.cos(angle) * arcOffset;
+      ctx.beginPath(); ctx.moveTo(startX, startY); ctx.quadraticCurveTo(cpX, cpY, endX, endY); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+
+  for (const p of activePlanes) {
+    const isSelected = selected === p;
+    const isDanger = p.inDanger;
+    const px = p.x * scaleX + mapShiftX, py = p.y * scaleY + mapShiftY;
+
+    if (isDanger) {
+      const pulse = 1 + Math.sin(Date.now() / 150) * 0.3;
+      ctx.strokeStyle = 'rgba(255,82,82,0.9)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px, py, 24 * pulse, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    const airlineObj = {
+      accent: p.fuel < 30 ? '#ff5252' : p.airlineAccent,
+      tail: p.fuel < 30 ? '#ff5252' : p.airlineTail,
+      pattern: p.airlinePattern
+    };
+    drawPlaneOnRadar(ctx, px, py, p.angle, airlineObj, 0.75, isSelected, isDanger);
+
+    if (isSelected) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 13px system-ui';
+      ctx.fillText(p.id, px, py - 30);
+    }
+  }
+}
+
+function updateGame(dtReal) {
+  if (gameOver || paused || !gameStarted) return;
+  const dtGame = dtReal * 2;
+  const dtSim = dtReal;
+
+  time += dtGame;
+  
+  if (time - lastDoubleTime >= 30) {
+    lastDoubleTime = time;
+    if (maxPlanes < 64) {
+      maxPlanes *= 2;
+      addLog(`Трафик возрос! Лимит бортов: ${maxPlanes}`, 'warning');
+      playSound('alert');
+    }
+  }
+  updateHUD();
+
+  const simT = performance.now() / 1000;
+
+  stormTimer += dtGame; nfzTimer += dtGame;
+  if (stormTimer > 12) {
+    stormTimer = 0;
+    spawnStorm();
+    addLog(`Метеосводка: непогода`, 'warning');
+    playSound('alert');
+  }
+  if (nfzTimer > 8 && noFlyZones.length < MAX_NFZ) {
+    nfzTimer = 0;
+    spawnNFZ();
+    addLog(`ВНИМАНИЕ! Обнаружена катастрофа!`, 'danger');
+    playSound('alert');
+  }
+  if (Math.random() < 0.028 && noFlyZones.length < MAX_NFZ) {
+    spawnNFZ();
+  }
+
+  for (const s of storms) updateWeatherZone(s, dtGame, simT);
+  for (const n of noFlyZones) updateWeatherZone(n, dtGame, simT);
+
+  storms = storms.filter(s => { s.life -= dtGame; return s.life > 0; });
+  noFlyZones = noFlyZones.filter(n => { n.life -= dtGame; return n.life > 0; });
+
+  const activePlanes = state.planes.filter(p => p.status === 'flying');
+  if (activePlanes.length < maxPlanes) {
+    spawnTimer += dtGame;
+    if (spawnTimer > 2) { spawnTimer = 0; state.planes.push(spawnRandomFlight()); }
+  }
+
+  const scaleX = W / BASE_W, scaleY = H / BASE_H;
+
+  for (let i = activePlanes.length - 1; i >= 0; i--) {
+    const p = activePlanes[i];
+    let fuelBurn = p.mode === 'fast' ? 0.7 : (p.mode === 'slow' ? 0.2 : 0.4);
+    p.fuel -= fuelBurn * dtGame;
+
+    if (!isFinite(p.startX) || !isFinite(p.startY) || !isFinite(p.dest.x) || !isFinite(p.dest.y)) continue;
+
+    const endX = p.dest.x, endY = p.dest.y;
+    const startX = p.startX, startY = p.startY;
+    const dist = Math.hypot(endX - startX, endY - startY);
+
+    if (dist > 0.1) {
+      const spd = (typeof p.speed === 'number' && p.speed > 0) ? p.speed : SPEED_NORMAL;
+      p.t += (spd * dtSim) / dist;
+      if (p.t > 1) p.t = 1;
+      const midX = (startX + endX) / 2, midY = (startY + endY) / 2;
+      const arcOffset = dist * 0.2;
+      const angle = Math.atan2(endY - startY, endX - startX);
+      const cpX = midX - Math.sin(angle) * arcOffset, cpY = midY + Math.cos(angle) * arcOffset;
+      const mt = 1 - p.t;
+      p.x = mt * mt * startX + 2 * mt * p.t * cpX + p.t * p.t * endX;
+      p.y = mt * mt * startY + 2 * mt * p.t * cpY + p.t * p.t * endY;
+      const tx = 2 * mt * (cpX - startX) + 2 * p.t * (endX - cpX);
+      const ty = 2 * mt * (cpY - startY) + 2 * p.t * (endY - cpY);
+      p.angle = Math.atan2(ty, tx) * 180 / Math.PI;
+    } else {
+      p.t = 1; p.x = endX; p.y = endY;
+    }
+
+    for (const storm of storms) {
+      if (pointInWeatherZone(storm, p.x, p.y, scaleX, scaleY, 0)) { p.fuel -= 1.5 * dtGame; }
+    }
+
+    let inNFZ = false;
+    for (const nfz of noFlyZones) {
+      if (pointInWeatherZone(nfz, p.x, p.y, scaleX, scaleY, 0)) { inNFZ = true; break; }
+    }
+
+    if (inNFZ) {
+      if (!p.inDanger) {
+        p.inDanger = true; p.dangerTimer = 0;
+        addLog(`⚠ ${p.id} в красной зоне! Смените курс!`, 'danger');
+        playSound('alert');
+      }
+      p.dangerTimer += dtSim;
+      p.fuel -= 2.5 * dtGame;
+      if (p.dangerTimer >= DANGER_TIME) {
+        p.status = 'crashed'; state.crashes++;
+        addLog(`КРУШЕНИЕ: ${p.id} (красная зона)`, 'danger');
+        playSound('crash');
+        if (p === selected) { selected = null; updateSelectedInfo(); }
+        if (state.crashes >= MAX_CRASHES) { triggerGameOver(); return; }
+        continue;
+      }
+    } else {
+      if (p.inDanger) {
+        p.inDanger = false; p.dangerTimer = 0;
+        addLog(`✓ ${p.id} вышел из опасной зоны`, 'success');
+      }
+    }
+
+    if (p.fuel <= 0) { p.status = 'crashed'; state.crashes++; addLog(`КРУШЕНИЕ: ${p.id} (топливо)`, 'danger'); playSound('crash'); if (p === selected) { selected = null; updateSelectedInfo(); } if (state.crashes >= MAX_CRASHES) { triggerGameOver(); return; } continue; }
+    if (p.t >= 1) { p.status = 'landed'; state.score += 100; addLog(`Посадка: ${p.id}`, 'success'); playSound('land'); if (p === selected) { selected = null; updateSelectedInfo(); } continue; }
+  }
+  state.planes = state.planes.filter(p => p.status === 'flying');
+  updateHUD();
+}
+
+function updateSelectedInfo() {
+  const infoEl = document.getElementById('actionPanel');
+  if (!selected || selected.status !== 'flying') {
+    infoEl.style.opacity = '0.5'; infoEl.style.pointerEvents = 'none';
+    document.getElementById('selId').textContent = 'Нет борта'; document.getElementById('selAir').textContent = '';
+    document.getElementById('selRoute').textContent = 'Маршрут: ---';
+    document.getElementById('selFuelTxt').textContent = '100%';
+    document.getElementById('selFuelTxt').style.color = '#fff';
+    document.getElementById('selFuel').style.width = '100%';
+    return;
+  }
+  infoEl.style.opacity = '1'; infoEl.style.pointerEvents = 'auto';
+  document.getElementById('selId').textContent = selected.id;
+  document.getElementById('selAir').textContent = selected.airline;
+  document.getElementById('selRoute').textContent = `${selected.origin.code} → ${selected.dest.code}`;
+  document.getElementById('selFuel').style.width = Math.max(0, selected.fuel) + '%';
+  document.getElementById('selFuel').style.background = selected.fuel < 30 ? '#ff5252' : '#00e676';
+
+  if (selected.inDanger) {
+    document.getElementById('selFuelTxt').textContent = `⚠ ОПАСНОСТЬ! ${Math.max(0, Math.ceil(DANGER_TIME - selected.dangerTimer))}с`;
+    document.getElementById('selFuelTxt').style.color = '#ff1744';
+  } else {
+    document.getElementById('selFuelTxt').textContent = Math.max(0, Math.round(selected.fuel)) + '%';
+    document.getElementById('selFuelTxt').style.color = '#fff';
+  }
+
+  document.querySelectorAll('.speed-btns button').forEach(b => b.classList.toggle('active', b.dataset.speed === selected.mode));
+}
+
+function showAirportMenu(plane, mx, my) {
+  airportMenuEl.innerHTML = '';
+  AIRPORTS.forEach(ap => {
+    const b = document.createElement('button');
+    b.textContent = ap.code;
+    if (ap.code === plane.dest.code) b.classList.add('current');
+    
+    if (isInDangerZone(ap.x, ap.y, 20)) {
+      b.disabled = true;
+      b.style.opacity = '0.35';
+      b.style.cursor = 'not-allowed';
+      b.title = 'Аэропорт в опасной зоне';
+      b.onclick = (e) => {
+        e.stopPropagation();
+        addLog(`⚠ ${ap.code} в опасной зоне — посадка невозможна`, 'danger');
+        playSound('alert');
+      };
+    } else {
+      b.onclick = (e) => { 
+        e.stopPropagation(); 
+        plane.dest = ap; 
+        plane.startX = plane.x; plane.startY = plane.y; plane.t = 0; 
+        addLog(`Курс ${plane.id} на ${ap.code}`); 
+        airportMenuEl.style.display = 'none'; 
+        updateSelectedInfo(); 
+        playSound('click');
+      };
+    }
+    airportMenuEl.appendChild(b);
+  });
+  airportMenuEl.style.display = 'grid';
+  airportMenuEl.style.left = mx + 'px';
+  airportMenuEl.style.top = (my - 20) + 'px';
+}
+
+canvas.addEventListener('click', (e) => {
+  if (gameOver || !gameStarted) return;
+  const rect = canvas.getBoundingClientRect(), mx = (e.clientX - rect.left) * (canvas.width / rect.width), my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  const scaleX = W / BASE_W, scaleY = H / BASE_H;
+  let clicked = null;
+  state.planes.filter(p => p.status === 'flying').forEach(p => { 
+    if (Math.hypot(mx - (p.x * scaleX + mapShiftX), my - (p.y * scaleY + mapShiftY)) < 32) clicked = p; 
+  });
+  if (clicked) { selected = clicked; updateSelectedInfo(); showAirportMenu(clicked, mx, my); playSound('click'); }
+  else { selected = null; airportMenuEl.style.display = 'none'; updateSelectedInfo(); }
+});
+
+document.querySelectorAll('.speed-btns button').forEach(btn => {
+  btn.onclick = () => {
+    if (!selected) return;
+    selected.mode = btn.dataset.speed;
+    selected.speed = selected.mode === 'fast' ? SPEED_FAST : (selected.mode === 'slow' ? SPEED_SLOW : SPEED_NORMAL);
+    updateSelectedInfo();
+    playSound('click');
+  };
+});
+
+document.getElementById('pauseBtn').onclick = () => { if (!gameOver && gameStarted) { paused = !paused; document.getElementById('pauseBtn').textContent = paused ? '▶ Продолжить' : '⏸ Пауза'; if (paused) airportMenuEl.style.display = 'none'; playSound('click'); } };
+document.getElementById('resetBtn').onclick = () => { resetGame(); playSound('click'); };
+document.getElementById('playBtn').onclick = () => { initAudio(); playSound('land'); resetGame(); };
+
+document.getElementById('goRestart').onclick = () => { initAudio(); resetGame(); playSound('click'); };
+document.getElementById('goMenu').onclick = () => {
+  document.getElementById('gameOverScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'flex';
+  gameStarted = false;
+  gameOver = false;
+  paused = false;
+  state = { planes: [], score: 0, crashes: 0 };
+  storms = []; noFlyZones = []; time = 0;
+  logContentEl.innerHTML = '';
+  updateHUD(); updateSelectedInfo(); updateBestDisplay(); updateDifficultyUI();
+  playSound('click');
+};
+
+let last = 0;
+function loop(ts) {
+  if (!last) last = ts; const dt = Math.min((ts - last) / 1000, 0.1); last = ts;
+  updateGame(dt); draw(); requestAnimationFrame(loop);
+}
+
+gameStarted = false;
+resizeCanvas();
+updateHUD();
+updateSelectedInfo();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
