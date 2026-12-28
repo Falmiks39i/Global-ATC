@@ -133,31 +133,76 @@
   }
   .difficulty-title {
     font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px;
-    color: #4f7a60; text-transform: uppercase; margin-bottom: 12px;
+    color: #4f7a60; text-transform: uppercase; margin-bottom: 14px;
     display: flex; align-items: center; gap: 6px;
   }
   .difficulty-title::before { content: '⚙'; color: #00e676; font-size: 11px; }
-  .diff-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .diff-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
   .diff-row:last-child { margin-bottom: 0; }
-  .diff-row label {
+  .diff-head {
     display: flex; justify-content: space-between; align-items: center;
     font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8fb8a0;
   }
-  .diff-row label .val {
-    color: #00e676; font-size: 13px; font-weight: 800;
+  .diff-controls { display: flex; align-items: center; gap: 8px; }
+  .diff-btn {
+    width: 22px; height: 22px; border-radius: 4px; cursor: pointer;
+    background: #0a1c11; border: 1px solid #1b4b2c; color: #8fb8a0;
+    font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 800;
+    display: grid; place-items: center; line-height: 1;
+    transition: 0.15s; padding: 0;
+  }
+  .diff-btn:hover { border-color: #00e676; color: #00e676; }
+  .diff-btn:active { transform: scale(0.92); }
+  .diff-btn.red:hover { border-color: #ff5252; color: #ff5252; }
+  .diff-val {
+    color: #00e676; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 800;
     background: rgba(0,230,118,0.08);
     border: 1px solid rgba(0,230,118,0.3);
-    border-radius: 3px; padding: 1px 8px; min-width: 30px; text-align: center;
+    border-radius: 3px; padding: 2px 9px; min-width: 34px; text-align: center;
   }
-  .diff-row label .val.red { color: #ff5252; background: rgba(255,82,82,0.08); border-color: rgba(255,82,82,0.35); }
-  .diff-row input[type="range"] {
-    width: 100%; cursor: pointer; accent-color: #00e676;
-    height: 4px;
+  .diff-val.red { color: #ff5252; background: rgba(255,82,82,0.08); border-color: rgba(255,82,82,0.35); }
+
+  /* Кастомный слайдер */
+  .slider-wrap { position: relative; height: 22px; display: flex; align-items: center; }
+  .slider-track {
+    position: absolute; left: 0; right: 0; height: 5px;
+    background: #0a1c11; border-radius: 3px; overflow: hidden;
+    border: 1px solid #1b4b2c;
   }
-  .diff-row.red input[type="range"] { accent-color: #ff5252; }
+  .slider-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #00b248, #00e676);
+    box-shadow: 0 0 8px rgba(0,230,118,0.5);
+    transition: width 0.1s;
+  }
+  .slider-fill.red { background: linear-gradient(90deg, #b3001b, #ff5252); box-shadow: 0 0 8px rgba(255,82,82,0.5); }
+  .slider-input {
+    position: relative; width: 100%; height: 22px; margin: 0;
+    -webkit-appearance: none; appearance: none;
+    background: transparent; cursor: pointer; z-index: 2;
+  }
+  .slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #00e676; border: 2px solid #061020;
+    box-shadow: 0 0 10px rgba(0,230,118,0.8);
+    cursor: pointer; transition: transform 0.1s;
+  }
+  .slider-input::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .slider-input::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #00e676; border: 2px solid #061020;
+    box-shadow: 0 0 10px rgba(0,230,118,0.8);
+    cursor: pointer;
+  }
+  .slider-input.red::-webkit-slider-thumb { background: #ff5252; box-shadow: 0 0 10px rgba(255,82,82,0.8); }
+  .slider-input.red::-moz-range-thumb { background: #ff5252; box-shadow: 0 0 10px rgba(255,82,82,0.8); }
+  .slider-input::-webkit-slider-runnable-track { height: 22px; background: transparent; }
+  .slider-input::-moz-range-track { height: 22px; background: transparent; }
+
   .diff-hint {
     font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #4f7a60;
-    letter-spacing: 0.5px; margin-top: 2px;
+    letter-spacing: 0.5px;
   }
 
   .record-box {
@@ -584,14 +629,36 @@
         <!-- НАСТРОЙКА СЛОЖНОСТИ -->
         <div class="difficulty-box">
           <div class="difficulty-title">Настройка сложности</div>
+
           <div class="diff-row">
-            <label>Красные зоны <span class="val red" id="nfzVal">6</span></label>
-            <input type="range" id="nfzSlider" min="5" max="10" step="1" value="6">
+            <div class="diff-head">
+              <span>Красные зоны</span>
+              <div class="diff-controls">
+                <button class="diff-btn" id="nfzMinus" type="button">−</button>
+                <span class="diff-val" id="nfzVal">6</span>
+                <button class="diff-btn" id="nfzPlus" type="button">+</button>
+              </div>
+            </div>
+            <div class="slider-wrap">
+              <div class="slider-track"><div class="slider-fill" id="nfzFill"></div></div>
+              <input class="slider-input" type="range" id="nfzSlider" min="5" max="10" step="1" value="6">
+            </div>
             <div class="diff-hint">От 5 до 10 одновременно</div>
           </div>
-          <div class="diff-row red">
-            <label>Лимит потерь <span class="val red" id="crashVal">5</span></label>
-            <input type="range" id="crashSlider" min="3" max="7" step="1" value="5">
+
+          <div class="diff-row">
+            <div class="diff-head">
+              <span>Лимит потерь</span>
+              <div class="diff-controls">
+                <button class="diff-btn red" id="crashMinus" type="button">−</button>
+                <span class="diff-val red" id="crashVal">5</span>
+                <button class="diff-btn red" id="crashPlus" type="button">+</button>
+              </div>
+            </div>
+            <div class="slider-wrap">
+              <div class="slider-track"><div class="slider-fill red" id="crashFill"></div></div>
+              <input class="slider-input red" type="range" id="crashSlider" min="3" max="7" step="1" value="5">
+            </div>
             <div class="diff-hint">От 3 до 7 бортов</div>
           </div>
         </div>
@@ -985,12 +1052,12 @@ function playSound(type) {
   }
 }
 
-// ============ СЛОЖНОСТЬ (сохраняется в localStorage) ============
+// ============ СЛОЖНОСТЬ ============
 const DIFF_NFZ_KEY = 'globalATC_maxNfz';
 const DIFF_CRASH_KEY = 'globalATC_maxCrashes';
 
-let MAX_NFZ = 6;       // 5..10
-let MAX_CRASHES = 5;   // 3..7
+let MAX_NFZ = 6;
+let MAX_CRASHES = 5;
 
 try {
   const n = parseInt(localStorage.getItem(DIFF_NFZ_KEY) || '6', 10);
@@ -1003,14 +1070,24 @@ const nfzSlider = document.getElementById('nfzSlider');
 const crashSlider = document.getElementById('crashSlider');
 const nfzVal = document.getElementById('nfzVal');
 const crashVal = document.getElementById('crashVal');
+const nfzFill = document.getElementById('nfzFill');
+const crashFill = document.getElementById('crashFill');
 const summaryMaxNfz = document.getElementById('summaryMaxNfz');
 const summaryMaxCrashes = document.getElementById('summaryMaxCrashes');
 
-function refreshDifficultyUI() {
+function updateDifficultyUI() {
   nfzSlider.value = MAX_NFZ;
   crashSlider.value = MAX_CRASHES;
   nfzVal.textContent = MAX_NFZ;
   crashVal.textContent = MAX_CRASHES;
+
+  // Заполнение трека
+  const nfzPct = ((MAX_NFZ - 5) / (10 - 5)) * 100;
+  const crashPct = ((MAX_CRASHES - 3) / (7 - 3)) * 100;
+  nfzFill.style.width = nfzPct + '%';
+  crashFill.style.width = crashPct + '%';
+
+  // Сводка
   summaryMaxNfz.textContent = `MAX ${MAX_NFZ}`;
   summaryMaxCrashes.textContent = `MAX ${MAX_CRASHES}`;
   document.getElementById('hudCrashes').textContent = `${state.crashes}/${MAX_CRASHES}`;
@@ -1020,18 +1097,28 @@ function refreshDifficultyUI() {
 nfzSlider.addEventListener('input', (e) => {
   MAX_NFZ = parseInt(e.target.value, 10);
   try { localStorage.setItem(DIFF_NFZ_KEY, String(MAX_NFZ)); } catch(err) {}
-  refreshDifficultyUI();
-  playSound('click');
+  updateDifficultyUI();
 });
 crashSlider.addEventListener('input', (e) => {
   MAX_CRASHES = parseInt(e.target.value, 10);
   try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {}
-  refreshDifficultyUI();
-  playSound('click');
+  updateDifficultyUI();
 });
-refreshDifficultyUI();
 
-// ============ АВИАКОМПАНИИ (случайное присвоение) ============
+document.getElementById('nfzMinus').onclick = () => {
+  if (MAX_NFZ > 5) { MAX_NFZ--; try { localStorage.setItem(DIFF_NFZ_KEY, String(MAX_NFZ)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+document.getElementById('nfzPlus').onclick = () => {
+  if (MAX_NFZ < 10) { MAX_NFZ++; try { localStorage.setItem(DIFF_NFZ_KEY, String(MAX_NFZ)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+document.getElementById('crashMinus').onclick = () => {
+  if (MAX_CRASHES > 3) { MAX_CRASHES--; try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+document.getElementById('crashPlus').onclick = () => {
+  if (MAX_CRASHES < 7) { MAX_CRASHES++; try { localStorage.setItem(DIFF_CRASH_KEY, String(MAX_CRASHES)); } catch(err) {} updateDifficultyUI(); playSound('click'); }
+};
+
+// ============ АВИАКОМПАНИИ ============
 const AIRLINES = [
   { name: 'Аэрофлот',       code: 'SU', accent: '#00e676' },
   { name: 'Emirates',       code: 'EK', accent: '#ff5252' },
@@ -1043,13 +1130,12 @@ const AIRLINES = [
   { name: 'Singapore',      code: 'SQ', accent: '#26c6da' }
 ];
 
-// ============ МОДЕЛЬ САМОЛЁТА (крылья уменьшены) ============
+// ============ МОДЕЛЬ САМОЛЁТА ============
 function drawPlaneShape(c, color) {
   const main = color;
   const dark = 'rgba(0,0,0,0.35)';
   const light = 'rgba(255,255,255,0.18)';
 
-  // ---------- КРЫЛЬЯ (±21) ----------
   c.fillStyle = main;
   c.shadowColor = main;
   c.shadowBlur = 12;
@@ -1075,9 +1161,7 @@ function drawPlaneShape(c, color) {
   c.beginPath();
   c.moveTo(-6, 5); c.lineTo(-13, 21); c.lineTo(-15, 21); c.lineTo(-8, 5); c.closePath(); c.fill();
 
-  // ---------- ДВИГАТЕЛИ ----------
   c.fillStyle = dark;
-  c.shadowBlur = 0;
   c.beginPath(); c.ellipse(-4, -12, 4.8, 2.8, -0.15, 0, Math.PI * 2); c.fill();
   c.fillStyle = light;
   c.beginPath(); c.ellipse(-5.2, -12.7, 1.9, 1, -0.15, 0, Math.PI * 2); c.fill();
@@ -1086,7 +1170,6 @@ function drawPlaneShape(c, color) {
   c.fillStyle = light;
   c.beginPath(); c.ellipse(-5.2, 12.7, 1.9, 1, 0.15, 0, Math.PI * 2); c.fill();
 
-  // ---------- ХВОСТ ----------
   c.fillStyle = main;
   c.shadowColor = main;
   c.shadowBlur = 10;
@@ -1098,7 +1181,6 @@ function drawPlaneShape(c, color) {
   c.beginPath();
   c.moveTo(-22, 0); c.lineTo(-33, 0); c.lineTo(-29, -3); c.lineTo(-23, -3); c.closePath(); c.fill();
 
-  // ---------- ФЮЗЕЛЯЖ ----------
   c.fillStyle = main;
   c.shadowColor = main;
   c.shadowBlur = 14;
@@ -1132,7 +1214,6 @@ function drawPlaneShape(c, color) {
   c.closePath();
   c.fill();
 
-  // ---------- КАБИНА ----------
   c.fillStyle = 'rgba(255,255,255,0.9)';
   c.beginPath();
   c.moveTo(23, 0);
@@ -1148,14 +1229,12 @@ function drawPlaneShape(c, color) {
   c.lineWidth = 0.8;
   c.beginPath(); c.moveTo(21, -2.2); c.lineTo(21, 2.2); c.stroke();
 
-  // ---------- ИЛЛЮМИНАТОРЫ ----------
   c.fillStyle = 'rgba(0,0,0,0.45)';
   for (let x = 12; x >= -16; x -= 3.2) {
     c.beginPath(); c.arc(x, -3.6, 0.7, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.arc(x, 3.6, 0.7, 0, Math.PI * 2); c.fill();
   }
 
-  // ---------- БЛИК ----------
   c.fillStyle = 'rgba(255,255,255,0.12)';
   c.beginPath();
   c.moveTo(22, -0.5); c.lineTo(-24, -0.5); c.lineTo(-24, 0.5); c.lineTo(22, 0.5);
@@ -1305,6 +1384,9 @@ function updateBestDisplay() {
 }
 updateBestDisplay();
 
+// Инициализация сложности ПОСЛЕ объявления state
+updateDifficultyUI();
+
 const bgImage = new Image();
 bgImage.src = 'map.jpg'; 
 let bgLoaded = false;
@@ -1370,7 +1452,7 @@ function resetGame() {
   time = 0; maxPlanes = 2; spawnTimer = 0; stormTimer = 0; nfzTimer = 0; lastDoubleTime = 0;
   storms = []; noFlyZones = [];
   paused = false; selected = null; gameOver = false; gameStarted = true;
-  logContentEl.innerHTML = ''; addLog('Смена открыта. Ожидаем 2 борта...');
+  logContentEl.innerHTML = ''; addLog(`Смена открыта. Лимит потерь: ${MAX_CRASHES}, красных зон: ${MAX_NFZ}.`);
   for (let i = 0; i < 2; i++) state.planes.push(spawnRandomFlight());
   airportMenuEl.style.display = 'none';
   document.getElementById('startScreen').style.display = 'none';
@@ -1697,7 +1779,7 @@ document.getElementById('goMenu').onclick = () => {
   state = { planes: [], score: 0, crashes: 0 };
   storms = []; noFlyZones = []; time = 0;
   logContentEl.innerHTML = '';
-  updateHUD(); updateSelectedInfo(); updateBestDisplay(); refreshDifficultyUI();
+  updateHUD(); updateSelectedInfo(); updateBestDisplay(); updateDifficultyUI();
   playSound('click');
 };
 
